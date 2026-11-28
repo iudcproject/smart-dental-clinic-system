@@ -39,7 +39,7 @@ router.post('/', isAuthenticated, (req, res) => {
 
     const updateMany = db.transaction((data) => {
       for (const [key, value] of Object.entries(data)) {
-        if (value !== undefined && value !== null && value !== '') {
+        if (value !== undefined && value !== null) {
           upsert.run(key, String(value));
         }
       }
@@ -70,8 +70,35 @@ router.post('/upload-video', isAuthenticated, express.raw({ type: 'video/mp4', l
   try {
     const assetsDir = path.join(__dirname, '../../frontend/assets');
     if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
-    fs.writeFileSync(path.join(assetsDir, 'dental-bg.mp4'), req.body);
-    res.json({ message: 'تم استبدال الفيديو بنجاح' });
+
+    const currentVideoPath = path.join(assetsDir, 'dental-bg.mp4');
+    let archivedFile = null;
+
+    if (fs.existsSync(currentVideoPath)) {
+      const archiveDir = path.join(assetsDir, 'previous-videos');
+      if (!fs.existsSync(archiveDir)) fs.mkdirSync(archiveDir, { recursive: true });
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      archivedFile = `dental-bg-${stamp}.mp4`;
+      fs.renameSync(currentVideoPath, path.join(archiveDir, archivedFile));
+    }
+
+    fs.writeFileSync(currentVideoPath, req.body);
+
+    const rawDuration = Number(req.headers['x-video-duration']);
+    if (!Number.isNaN(rawDuration) && rawDuration > 0) {
+      db.prepare(`
+        INSERT INTO clinic_settings (setting_key, setting_value)
+        VALUES ('bg_video_duration', ?)
+        ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value
+      `).run(String(Number(rawDuration.toFixed(1))));
+    }
+
+    res.json({
+      message: archivedFile
+        ? `تم تحديث الفيديو ونقل الفيديو السابق إلى previous-videos/${archivedFile}`
+        : 'تم استبدال الفيديو بنجاح',
+      archivedFile
+    });
   } catch (err) {
     res.status(500).json({ error: 'حدث خطأ أثناء حفظ الفيديو على الخادم' });
   }

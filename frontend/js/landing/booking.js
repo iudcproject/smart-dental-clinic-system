@@ -44,10 +44,64 @@
     } catch (e) {}
   }
 
+  function checkScheduleInline() {
+    const dateVal = document.getElementById('booking-date')?.value || '';
+    const timeVal = document.getElementById('booking-time')?.value || '';
+    const errMsg = window.ClinicLanding.validateBookingSchedule?.(dateVal, timeVal) || '';
+    if (errMsg) {
+      ClinicUI.setFieldError('booking-time', 'booking-time-error', errMsg);
+    } else {
+      ClinicUI.setFieldError('booking-time', 'booking-time-error', '');
+    }
+    return errMsg;
+  }
+
   function bindBookingForm() {
     const form = document.getElementById('booking-form');
     const btn = document.getElementById('booking-submit-btn');
     if (!form) return;
+
+    document.getElementById('booking-date')?.addEventListener('change', checkScheduleInline);
+    document.getElementById('booking-time')?.addEventListener('change', checkScheduleInline);
+
+    const aiBtn = document.getElementById('booking-ai-assist-btn');
+    aiBtn?.addEventListener('click', async () => {
+      const notesEl = document.getElementById('booking-notes');
+      const hintEl = document.getElementById('booking-ai-hint');
+      const symptoms = notesEl?.value.trim() || '';
+
+      if (symptoms.length < 3) {
+        ClinicUI.showToast('يرجى كتابة وصف مختصر للأعراض في خانة الملاحظات أولاً', 'warning');
+        notesEl?.focus();
+        return;
+      }
+
+      ClinicUI.setButtonLoading(aiBtn, true, 'جاري التحليل...');
+      try {
+        const res = await fetch('/api/ai/booking-note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symptoms })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'تعذر تحليل الأعراض');
+
+        notesEl.value = data.formatted_note || symptoms;
+        if (hintEl && data.preliminary_diagnosis) {
+          hintEl.textContent = `التشخيص المبدئي المقترح: ${data.preliminary_diagnosis}`;
+          hintEl.style.display = 'block';
+        }
+        const { serviceSelect } = window.ClinicLanding;
+        if (data.suggested_service_id && serviceSelect && !serviceSelect.getValue()) {
+          serviceSelect.setValue(String(data.suggested_service_id));
+        }
+        ClinicUI.showToast('تمت صياغة الملاحظة الطبية واقتراح التشخيص بنجاح');
+      } catch (err) {
+        ClinicUI.showToast(err.message, 'error');
+      } finally {
+        ClinicUI.setButtonLoading(aiBtn, false);
+      }
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -60,6 +114,13 @@
       const date = document.getElementById('booking-date').value;
       const start_time = document.getElementById('booking-time').value;
       const notes = document.getElementById('booking-notes').value.trim();
+
+      const scheduleErr = window.ClinicLanding.validateBookingSchedule?.(date, start_time) || '';
+      if (scheduleErr) {
+        ClinicUI.setFieldError('booking-time', 'booking-time-error', scheduleErr);
+        ClinicUI.showToast(scheduleErr, 'warning');
+        return;
+      }
 
       if (!currentUser) {
         sessionStorage.setItem(

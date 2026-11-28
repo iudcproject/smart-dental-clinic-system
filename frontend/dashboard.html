@@ -106,7 +106,7 @@
         <section id="tab-dental" class="tab-pane animate-enter">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4);">
             <h2 style="margin: 0; font-size: var(--text-xl);">السجلات الطبية وتشخيص الأسنان</h2>
-            <button type="button" class="btn btn-primary btn-sm" id="open-add-dental-modal">إضافة سجل طبي جديد</button>
+            <button type="button" class="btn btn-primary btn-sm" id="open-add-dental-modal">+ إضافة سجل طبي جديد / توثيق مخصص</button>
           </div>
           <div class="table-container">
             <table class="data-table">
@@ -146,94 +146,147 @@
 
         <!-- TAB 6: CLINIC SETTINGS -->
         <section id="tab-settings" class="tab-pane animate-enter">
-          <h2 style="margin: 0 0 var(--space-4); font-size: var(--text-xl);">إعدادات ومعلومات الصفحة الرئيسية للعيادة</h2>
-          <div class="card" style="max-width: 48rem;">
+          <h2 style="margin: 0 0 var(--space-4); font-size: var(--text-xl);">إعدادات العيادة والصفحة الرئيسية</h2>
+          <div class="card" style="max-width: 54rem;">
+            <div class="settings-subtabs" role="tablist" aria-label="أقسام الإعدادات">
+              <button type="button" class="settings-subtab-btn active" onclick="switchSettingsSubtab('sub-general', this)">بيانات العيادة والتواصل</button>
+              <button type="button" class="settings-subtab-btn" onclick="switchSettingsSubtab('sub-schedule', this)">أوقات العمل والعطل</button>
+              <button type="button" class="settings-subtab-btn" onclick="switchSettingsSubtab('sub-landing', this)">إعدادات الصفحة الرئيسية</button>
+              <button type="button" class="settings-subtab-btn" onclick="switchSettingsSubtab('sub-media', this)">الوسائط وفيديو الخلفية</button>
+              <button type="button" class="settings-subtab-btn" onclick="switchSettingsSubtab('sub-legal', this)">سياسة الخصوصية والشروط</button>
+            </div>
+
             <form id="clinic-settings-form">
-              <div class="form-group">
-                <label class="form-label">اسم العيادة</label>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" id="set-clinic-name" class="form-input" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-name', this)">تعديل</button>
+              <!-- SUB-TAB 1: GENERAL & CONTACT -->
+              <div id="sub-general" class="settings-subpane active">
+                <div class="form-group">
+                  <label class="form-label">اسم العيادة</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="set-clinic-name" class="form-input" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-name', this)">تعديل</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">عنوان العيادة</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="set-clinic-address" class="form-input" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-address', this)">تعديل</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">رقم الهاتف</label>
+                  <div style="display: flex; gap: 0.5rem;" dir="ltr">
+                    <select id="set-phone-prefix" class="form-input" style="width: 140px;">
+                      <option value="+962">+962 (الأردن)</option><option value="+966">+966 (السعودية)</option><option value="+963">+963 (سوريا)</option><option value="+970">+970 (فلسطين)</option><option value="+971">+971 (الإمارات)</option><option value="+20">+20 (مصر)</option>
+                    </select>
+                    <input type="tel" id="set-clinic-phone" class="form-input" placeholder="7xxxxxxxx" required style="text-align: right;">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">البريد الإلكتروني</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="email" id="set-clinic-email" class="form-input" dir="ltr" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-email', this)">تعديل</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">الحد الأدنى لساعات الحجز المسبق</label>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <select id="set-min-hours-select" class="form-input" onchange="handleMinHoursChange(this.value)">
+                      <option value="1">ساعة واحدة (1)</option><option value="2">ساعتان (2)</option><option value="3">3 ساعات (افتراضي)</option><option value="6">6 ساعات</option><option value="12">12 ساعة</option><option value="24">24 ساعة (يوم كامل)</option><option value="custom">تخصيص (إدخال يدوي)...</option>
+                    </select>
+                    <input type="number" id="set-min-hours-custom" class="form-input" min="1" max="168" placeholder="عدد الساعات" style="display: none; width: 150px;" dir="ltr">
+                  </div>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label">عنوان العيادة</label>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="text" id="set-clinic-address" class="form-input" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-address', this)">تعديل</button>
+
+              <!-- SUB-TAB 2: SCHEDULE & HOLIDAYS -->
+              <div id="sub-schedule" class="settings-subpane">
+                <h3 style="font-size: var(--text-base); margin-bottom: var(--space-3); text-align: start;">جدول أيام وأوقات العمل الرسمية</h3>
+                <div style="background: var(--surface-subtle); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                  <label class="form-label" style="font-weight: 700; color: var(--text-brand);">أيام العمل الأساسية</label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem;">
+                    <div><label style="font-size: 12px;">من يوم:</label><select id="set-day-from" class="form-input"><option value="السبت">السبت</option><option value="الأحد">الأحد</option><option value="الإثنين">الإثنين</option></select></div>
+                    <div><label style="font-size: 12px;">إلى يوم:</label><select id="set-day-to" class="form-input"><option value="الخميس" selected>الخميس</option><option value="الجمعة">الجمعة</option></select></div>
+                    <div><label style="font-size: 12px;">الساعات:</label><div style="display: flex; gap: 6px;"><input type="time" id="set-work-start" class="form-input" required><input type="time" id="set-work-end" class="form-input" required></div></div>
+                  </div>
+                </div>
+                <div style="background: var(--surface-subtle); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                  <label class="form-label" style="font-weight: 700; color: var(--text-brand);">يوم مخصص أو عطلة أسبوعية (مثل يوم الجمعة)</label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-top: 0.5rem; align-items: center;">
+                    <div><label style="font-size: 12px;">اليوم:</label><input type="text" id="set-special-day" class="form-input" value="الجمعة"></div>
+                    <div><label style="font-size: 12px;">الحالة / الأوقات:</label><select id="set-special-status" class="form-input" onchange="handleSpecialStatus(this.value)"><option value="closed">مغلق تماماً</option><option value="custom">أوقات محددة...</option></select></div>
+                    <div id="special-hours-div" style="display: none;"><label style="font-size: 12px;">الساعات:</label><div style="display: flex; gap: 6px;"><input type="time" id="set-special-start" class="form-input"><input type="time" id="set-special-end" class="form-input"></div></div>
+                  </div>
                 </div>
               </div>
-              <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
-              <h3 style="font-size: var(--text-base); margin-bottom: var(--space-3);">جدول أيام وأوقات العمل الرسمية</h3>
-              <div style="background: var(--surface-subtle); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-                <label class="form-label" style="font-weight: 700; color: var(--text-brand);">أيام العمل الأساسية</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
-                  <div><label style="font-size: 12px;">من يوم:</label><select id="set-day-from" class="form-input"><option value="السبت">السبت</option><option value="الأحد">الأحد</option><option value="الإثنين">الإثنين</option></select></div>
-                  <div><label style="font-size: 12px;">إلى يوم:</label><select id="set-day-to" class="form-input"><option value="الخميس" selected>الخميس</option><option value="الجمعة">الجمعة</option></select></div>
-                  <div><label style="font-size: 12px;">الساعات:</label><div style="display: flex; gap: 4px;"><input type="time" id="set-work-start" class="form-input" required><input type="time" id="set-work-end" class="form-input" required></div></div>
+
+              <!-- SUB-TAB 3: LANDING PAGE CONTENT -->
+              <div id="sub-landing" class="settings-subpane">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3);">
+                  <h3 style="font-size: var(--text-base); margin: 0; text-align: start;">إحصائيات ومميزات العيادة (أعلى الصفحة الرئيسية)</h3>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addStatItemRow()">+ إضافة ميزة جديدة</button>
+                </div>
+                <div id="dynamic-stats-container" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem;"></div>
+                <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3);">
+                  <h3 style="font-size: var(--text-base); margin: 0; text-align: start;">تخصيص بطاقة: كيف تتم زيارتك في العيادة؟</h3>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addVisitStepRow()">+ إضافة خطوة</button>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-visit-steps-title">عنوان البطاقة الرئيسي</label>
+                  <input type="text" id="set-visit-steps-title" class="form-input" placeholder="مثال: كيف تتم زيارتك في العيادة؟">
+                </div>
+                <div id="admin-visit-steps-container" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.5rem;"></div>
+              </div>
+
+              <!-- SUB-TAB 4: MEDIA & BACKGROUND VIDEO -->
+              <div id="sub-media" class="settings-subpane">
+                <div class="form-group" style="background: var(--surface-subtle); padding: 1.15rem; border-radius: 12px; margin-bottom: 0;">
+                  <label class="form-label" style="font-weight: 700; color: var(--text-brand);">تغيير الفيديو الخلفي للصفحة الرئيسية</label>
+                  <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 0.85rem; text-align: start; line-height: 1.65;">
+                    <strong>شروط أساسية:</strong> يجب أن يكون اسم الملف المختار <strong>dental-bg.mp4</strong> تماماً وبصيغة MP4، وألا يتعدى حجم الفيديو <strong>4 ميجابايت</strong> ومدته <strong>15 ثانية</strong> ليشتغل بسلاسة في الصفحة الرئيسية.
+                  </p>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; align-items: end; margin-bottom: 0.85rem;">
+                    <div>
+                      <label class="form-label" for="set-bg-video-duration" style="font-size: 12px;">مدة الفيديو الخلفي (بالثواني) لضبط نعومة السكرول</label>
+                      <input type="number" id="set-bg-video-duration" class="form-input" value="10" min="2" max="30" step="0.1" dir="ltr">
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-muted); padding-bottom: 0.45rem;">
+                      يتم قراءة المدة تلقائياً عند اختيار الفيديو، ويُنقل الفيديو القديم تلقائياً إلى مجلد <strong>previous-videos</strong>.
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                    <input type="file" id="bg-video-file-input" accept="video/mp4" class="form-input" style="max-width: 320px;">
+                    <button type="button" id="upload-bg-video-btn" class="btn btn-secondary btn-sm">رفع وتحديث الفيديو</button>
+                  </div>
                 </div>
               </div>
-              <div style="background: var(--surface-subtle); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <label class="form-label" style="font-weight: 700; color: var(--text-brand);">يوم مخصص (مثل يوم الجمعة)</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; align-items: center;">
-                  <div><label style="font-size: 12px;">اليوم:</label><input type="text" id="set-special-day" class="form-input" value="الجمعة"></div>
-                  <div><label style="font-size: 12px;">الحالة / الأوقات:</label><select id="set-special-status" class="form-input" onchange="handleSpecialStatus(this.value)"><option value="closed">مغلق تماماً</option><option value="custom">أوقات محددة...</option></select></div>
-                  <div id="special-hours-div" style="display: none;"><label style="font-size: 12px;">الساعات:</label><div style="display: flex; gap: 4px;"><input type="time" id="set-special-start" class="form-input"><input type="time" id="set-special-end" class="form-input"></div></div>
+
+              <!-- SUB-TAB 5: PRIVACY POLICY & TERMS -->
+              <div id="sub-legal" class="settings-subpane">
+                <div class="form-group">
+                  <label class="form-label" for="set-privacy-title">عنوان صفحة سياسة الخصوصية</label>
+                  <input type="text" id="set-privacy-title" class="form-input" placeholder="سياسة الخصوصية وحماية البيانات الطبية">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-privacy-content">محتوى سياسة الخصوصية (كل سطر يظهر كفقرة مستقلة)</label>
+                  <textarea id="set-privacy-content" class="form-textarea" rows="5" placeholder="اكتب بنود سياسة الخصوصية هنا..."></textarea>
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
+                <div class="form-group">
+                  <label class="form-label" for="set-terms-title">عنوان صفحة الشروط والأحكام</label>
+                  <input type="text" id="set-terms-title" class="form-input" placeholder="الشروط والأحكام وسياسة المواعيد">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-terms-content">محتوى الشروط والأحكام (كل سطر يظهر كفقرة مستقلة)</label>
+                  <textarea id="set-terms-content" class="form-textarea" rows="5" placeholder="اكتب بنود الشروط والأحكام هنا..."></textarea>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label">رقم الهاتف</label>
-                <div style="display: flex; gap: 0.5rem;" dir="ltr">
-                  <select id="set-phone-prefix" class="form-input" style="width: 140px;">
-                    <option value="+962">+962 (الأردن)</option><option value="+966">+966 (السعودية)</option><option value="+963">+963 (سوريا)</option><option value="+970">+970 (فلسطين)</option><option value="+971">+971 (الإمارات)</option><option value="+20">+20 (مصر)</option>
-                  </select>
-                  <input type="tel" id="set-clinic-phone" class="form-input" placeholder="7xxxxxxxx" required style="text-align: right;">
-                </div>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle);">
+                <button type="submit" class="btn btn-primary">حفظ وتحديث الإعدادات المعدلة</button>
               </div>
-              <div class="form-group">
-                <label class="form-label">البريد الإلكتروني</label>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="email" id="set-clinic-email" class="form-input" dir="ltr" readonly style="background-color: var(--surface-subtle); cursor: not-allowed;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEditField('set-clinic-email', this)">تعديل</button>
-                </div>
-              </div>
-              <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3);">
-                <h3 style="font-size: var(--text-base); margin: 0;">إحصائيات ومميزات العيادة (أعلى الصفحة الرئيسية)</h3>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="addStatItemRow()">+ إضافة ميزة جديدة</button>
-              </div>
-              <div id="dynamic-stats-container" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem;"></div>
-              <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3);">
-                <h3 style="font-size: var(--text-base); margin: 0;">تخصيص بطاقة: كيف تتم زيارتك في العيادة؟</h3>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="addVisitStepRow()">+ إضافة خطوة</button>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="set-visit-steps-title">عنوان البطاقة الرئيسي</label>
-                <input type="text" id="set-visit-steps-title" class="form-input" placeholder="مثال: كيف تتم زيارتك في العيادة؟">
-              </div>
-              <div id="admin-visit-steps-container" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem;"></div>
-              <div class="form-group">
-                <label class="form-label">الحد الأدنى لساعات الحجز المسبق</label>
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                  <select id="set-min-hours-select" class="form-input" onchange="handleMinHoursChange(this.value)">
-                    <option value="1">ساعة واحدة (1)</option><option value="2">ساعتان (2)</option><option value="3">3 ساعات (افتراضي)</option><option value="6">6 ساعات</option><option value="12">12 ساعة</option><option value="24">24 ساعة (يوم كامل)</option><option value="custom">⚙️ تخصيص (إدخال يدوي)...</option>
-                  </select>
-                  <input type="number" id="set-min-hours-custom" class="form-input" min="1" max="168" placeholder="عدد الساعات" style="display: none; width: 150px;" dir="ltr">
-                </div>
-              </div>
-              <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: var(--space-4) 0;">
-              <div class="form-group" style="background: var(--surface-subtle); padding: 1rem; border-radius: 8px;">
-                <label class="form-label" style="font-weight: 700; color: var(--text-brand);">🎬 تغيير الفيديو الخلفي للصفحة الرئيسية</label>
-                <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 0.75rem; text-align: start; line-height: 1.6;">
-                  <strong>شروط أساسية:</strong> يجب أن يكون اسم الملف المختار <strong>dental-bg.mp4</strong> تماماً وبصيغة MP4، وألا يتعدى حجم الفيديو <strong>4 ميجابايت</strong> ومدته <strong>15 ثانية</strong> ليشتغل بسلاسة في الصفحة الرئيسية.
-                </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
-                  <input type="file" id="bg-video-file-input" accept="video/mp4" class="form-input" style="max-width: 320px;">
-                  <button type="button" id="upload-bg-video-btn" class="btn btn-secondary btn-sm">رفع وتحديث الفيديو</button>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">حفظ وتحديث الإعدادات المعدلة</button>
             </form>
           </div>
         </section>
@@ -258,79 +311,79 @@
         <!-- TAB 8: FINANCE -->
         <section id="tab-finance" class="tab-pane animate-enter">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: var(--space-4);">
-            <h2 style="margin: 0; font-size: var(--text-xl);">التقارير المالية وتحليل الإيرادات</h2>
+            <h2 style="margin: 0; font-size: var(--text-xl);" data-i18n="fin_heading">التقارير المالية وتحليل الإيرادات</h2>
             <button type="button" class="btn btn-primary btn-sm" onclick="exportFinanceCSV()" style="display: inline-flex; align-items: center; gap: 6px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>تصدير التقرير (CSV)</span>
+              <span data-i18n="fin_export_csv">تصدير التقرير (CSV)</span>
             </button>
           </div>
 
           <div class="card fin-toolbar">
             <div class="fin-toolbar-field">
-              <label class="form-label" for="fin-date-from" style="font-size: 12px;">من تاريخ</label>
+              <label class="form-label" for="fin-date-from" style="font-size: 12px;" data-i18n="fin_date_from">من تاريخ</label>
               <input type="date" id="fin-date-from" class="form-input">
             </div>
             <div class="fin-toolbar-field">
-              <label class="form-label" for="fin-date-to" style="font-size: 12px;">إلى تاريخ</label>
+              <label class="form-label" for="fin-date-to" style="font-size: 12px;" data-i18n="fin_date_to">إلى تاريخ</label>
               <input type="date" id="fin-date-to" class="form-input">
             </div>
             <div class="fin-toolbar-field" style="flex: 1; min-width: 180px;">
-              <label class="form-label" for="fin-search-input" style="font-size: 12px;">بحث سريع (مريض، طبيب، خدمة)</label>
-              <input type="search" id="fin-search-input" class="form-input" placeholder="اكتب للبحث في السجل المالي..." oninput="filterFinanceTransactions()">
+              <label class="form-label" for="fin-search-input" style="font-size: 12px;" data-i18n="fin_search_lbl">بحث سريع (مريض، طبيب، خدمة)</label>
+              <input type="search" id="fin-search-input" class="form-input" placeholder="اكتب للبحث في السجل المالي..." data-i18n-placeholder="fin_search_ph" oninput="filterFinanceTransactions()">
             </div>
             <div style="display: flex; gap: 0.5rem;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="loadFinanceReport()">تطبيق التصفية</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="resetFinanceFilter()">إعادة ضبط</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="loadFinanceReport()" data-i18n="fin_apply_filter">تطبيق التصفية</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetFinanceFilter()" data-i18n="fin_reset_filter">إعادة ضبط</button>
             </div>
           </div>
 
           <div class="stats-grid" style="width: 100%;">
             <div class="stat-card">
-              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;">إجمالي الإيرادات المحصلة</span>
-              <h2 id="finance-total-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl); color: var(--text-brand);">0 دينار</h2>
+              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;" data-i18n="fin_total_rev_lbl">إجمالي الإيرادات المحصلة</span>
+              <h2 id="finance-total-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl); color: var(--text-brand);">0</h2>
             </div>
             <div class="stat-card">
-              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;">الإيرادات المتوقعة (مواعيد قادمة)</span>
-              <h2 id="finance-expected-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl); color: var(--status-warning-text);">0 دينار</h2>
+              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;" data-i18n="fin_expected_rev_lbl">الإيرادات المتوقعة (مواعيد قادمة)</span>
+              <h2 id="finance-expected-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl); color: var(--status-warning-text);">0</h2>
             </div>
             <div class="stat-card">
-              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;">عدد الجلسات المكتملة</span>
+              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;" data-i18n="fin_completed_count_lbl">عدد الجلسات المكتملة</span>
               <h2 id="finance-paid-count" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl);">0</h2>
             </div>
             <div class="stat-card">
-              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;">متوسط قيمة الجلسة</span>
-              <h2 id="finance-avg-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl);">0 دينار</h2>
+              <span style="color: var(--text-muted); font-size: var(--text-xs); font-weight: 600;" data-i18n="fin_avg_rev_lbl">متوسط قيمة الجلسة</span>
+              <h2 id="finance-avg-revenue" style="margin: var(--space-1) 0 0; font-size: var(--text-2xl);">0</h2>
             </div>
           </div>
 
           <div class="fin-analytics-grid">
             <div class="card">
-              <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;">توزيع الإيرادات حسب الخدمات العلاجية</h3>
+              <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;" data-i18n="fin_by_service_title">توزيع الإيرادات حسب الخدمات العلاجية</h3>
               <div class="table-container" style="margin: 0 !important;">
                 <table class="data-table">
-                  <thead><tr><th>الخدمة</th><th>الجلسات</th><th>النسبة والإيراد</th></tr></thead>
-                  <tbody id="finance-services-tbody"><tr><td colspan="3" style="text-align: center; padding: 1rem;">جاري التحميل...</td></tr></tbody>
+                  <thead><tr><th data-i18n="fin_col_service">الخدمة</th><th data-i18n="fin_col_sessions">الجلسات</th><th data-i18n="fin_col_share_rev">النسبة والإيراد</th></tr></thead>
+                  <tbody id="finance-services-tbody"><tr><td colspan="3" style="text-align: center; padding: 1rem;" data-i18n="fin_loading">جاري التحميل...</td></tr></tbody>
                 </table>
               </div>
             </div>
 
             <div class="card">
-              <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;">أداء الإيرادات حسب الأطباء</h3>
+              <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;" data-i18n="fin_by_doctor_title">أداء الإيرادات حسب الأطباء</h3>
               <div class="table-container" style="margin: 0 !important;">
                 <table class="data-table">
-                  <thead><tr><th>الطبيب</th><th>الجلسات</th><th>النسبة والإيراد</th></tr></thead>
-                  <tbody id="finance-doctors-tbody"><tr><td colspan="3" style="text-align: center; padding: 1rem;">جاري التحميل...</td></tr></tbody>
+                  <thead><tr><th data-i18n="fin_col_doctor">الطبيب</th><th data-i18n="fin_col_sessions">الجلسات</th><th data-i18n="fin_col_share_rev">النسبة والإيراد</th></tr></thead>
+                  <tbody id="finance-doctors-tbody"><tr><td colspan="3" style="text-align: center; padding: 1rem;" data-i18n="fin_loading">جاري التحميل...</td></tr></tbody>
                 </table>
               </div>
             </div>
           </div>
 
           <div class="card" style="margin-top: 1.5rem;">
-            <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;">سجل المعاملات والجلسات المالية التفصيلي</h3>
+            <h3 style="font-size: var(--text-base); margin: 0 0 1rem; text-align: start;" data-i18n="fin_tx_log_title">سجل المعاملات والجلسات المالية التفصيلي</h3>
             <div class="table-container" style="margin: 0 !important;">
               <table class="data-table">
-                <thead><tr><th>التاريخ</th><th>المريض</th><th>الطبيب</th><th>الخدمة</th><th>الحالة</th><th>المبلغ</th></tr></thead>
-                <tbody id="finance-transactions-tbody"><tr><td colspan="6" style="text-align: center; padding: 1rem;">جاري التحميل...</td></tr></tbody>
+                <thead><tr><th data-i18n="fin_col_date">التاريخ</th><th data-i18n="fin_col_patient">المريض</th><th data-i18n="fin_col_doctor">الطبيب</th><th data-i18n="fin_col_service">الخدمة</th><th data-i18n="fin_col_status">الحالة</th><th data-i18n="fin_col_amount">المبلغ</th></tr></thead>
+                <tbody id="finance-transactions-tbody"><tr><td colspan="6" style="text-align: center; padding: 1rem;" data-i18n="fin_loading">جاري التحميل...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -426,62 +479,80 @@
     </form>
   </div>
 
-  <div id="modal-dental" class="card" style="position: fixed; inset: 0; margin: auto; max-width: 40rem; height: fit-content; z-index: 100; display: none;">
-    <h3 id="dental-modal-title" style="margin-top: 0; display: flex; align-items: center; gap: 8px;"><span>🦷</span> تسجيل علاج ومعالجة سن جديد</h3>
+  <div id="modal-dental" class="card" style="position: fixed; inset: 0; margin: auto; max-width: 44rem; height: fit-content; z-index: 100; display: none; max-height: 92vh; overflow-y: auto;">
+    <h3 id="dental-modal-title" style="margin-top: 0; display: flex; align-items: center; gap: 8px;"><span>🦷</span> إضافة سجل طبي جديد / توثيق مخصص</h3>
     <form id="add-dental-form">
       <input type="hidden" id="edit-dental-id">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-        <div class="form-group"><label class="form-label" for="dental-patient-id">اختر المريض</label><select id="dental-patient-id" class="form-input" required><option value="">جاري تحميل قائمة المرضى...</option></select></div>
-        <div class="form-group"><label class="form-label">رقم السن</label><input type="text" id="dental-tooth" class="form-input" placeholder="مثال: 11, 26, 38..." required></div>
+
+      <div class="form-group" style="background: var(--surface-subtle); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem;">
+        <label class="form-label" for="dental-appointment-id" style="color: var(--text-brand); font-weight: 700;">ربط بموعد مقبول أو منتهٍ (لسحب بيانات المريض والزيارة تلقائياً)</label>
+        <select id="dental-appointment-id" class="form-input">
+          <option value="">-- توثيق مباشر بدون موعد محدد --</option>
+        </select>
+        <div id="dental-linked-appt-info" style="display: none; margin-top: 6px; font-size: 12px; color: var(--text-secondary);"></div>
       </div>
-      <div class="form-group"><label class="form-label">التشخيص الطبي</label><input type="text" id="dental-diagnosis" class="form-input" required></div>
-      <div class="form-group"><label class="form-label">العلاج المنجز (الإجراء)</label><input type="text" id="dental-treatment" class="form-input" required></div>
+
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-        <div class="form-group"><label class="form-label">تكلفة الجلسة (دينار أردني)</label><input type="number" id="dental-cost" class="form-input" value="0" min="0" step="0.5" required></div>
-        <div class="form-group"><label class="form-label">توليد الذكاء الاصطناعي للتعليمات</label><button type="button" class="btn btn-secondary btn-sm" id="generate-ai-care" style="width: 100%; margin-top: 2px;">✨ توليد التعليمات بالذكاء الاصطناعي</button></div>
+        <div class="form-group"><label class="form-label" for="dental-patient-id">المريض</label><select id="dental-patient-id" class="form-input" required><option value="">جاري تحميل قائمة المرضى...</option></select></div>
+        <div class="form-group"><label class="form-label" for="dental-tooth">رقم السن</label><input type="text" id="dental-tooth" class="form-input" placeholder="مثال: 11, 26, 38 أو عام" required></div>
       </div>
-      <div class="form-group"><label class="form-label">تعليمات ما بعد العلاج والملاحظات</label><textarea id="dental-care" class="form-textarea" rows="2"></textarea></div>
+
+      <div class="form-group"><label class="form-label" for="dental-diagnosis">التشخيص الطبي</label><input type="text" id="dental-diagnosis" class="form-input" required></div>
+
+      <div style="display: grid; grid-template-columns: 1.4fr 0.6fr; gap: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="dental-service-id">الخدمة العلاجية (تُجلب تكلفتها تلقائياً)</label>
+          <select id="dental-service-id" class="form-input">
+            <option value="">-- اختر الخدمة العلاجية --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dental-base-cost">التكلفة الأساسية (د.أ)</label>
+          <input type="number" id="dental-base-cost" class="form-input" value="0" readonly style="background: var(--surface-subtle); cursor: not-allowed; font-weight: 700;">
+        </div>
+      </div>
+
+      <div class="form-group" id="dental-custom-treatment-group" style="display: none;">
+        <label class="form-label" for="dental-treatment">وصف الإجراء العلاجي</label>
+        <input type="text" id="dental-treatment" class="form-input" placeholder="اكتب اسم الإجراء العلاجي">
+      </div>
+
+      <div style="background: var(--surface-subtle); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: end;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="dental-has-extra">هل هناك تكاليف أخرى؟</label>
+            <select id="dental-has-extra" class="form-input">
+              <option value="no">لا، التكلفة الأساسية فقط</option>
+              <option value="yes">نعم، إضافة تكاليف إضافية</option>
+            </select>
+          </div>
+          <div class="form-group" id="dental-extra-cost-group" style="margin-bottom: 0; display: none;">
+            <label class="form-label" for="dental-extra-cost">قيمة التكاليف الإضافية (د.أ)</label>
+            <input type="number" id="dental-extra-cost" class="form-input" value="0" min="0" step="0.5">
+          </div>
+        </div>
+        <div id="dental-extra-note-group" style="display: none; margin-top: 0.75rem;">
+          <label class="form-label" for="dental-extra-note" style="font-size: 12px;">سبب / تفاصيل التكلفة الإضافية (اختياري)</label>
+          <input type="text" id="dental-extra-note" class="form-input" placeholder="مثال: صورة أشعة بانوراما، بنج إضافي، مواد حشو خاصة">
+        </div>
+        <div style="margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: 700; font-size: var(--text-sm);">الإجمالي النهائي للجلسة:</span>
+          <span id="dental-total-display" style="font-weight: 800; font-size: var(--text-base); color: var(--text-brand);">0 دينار</span>
+          <input type="hidden" id="dental-cost" value="0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+          <label class="form-label" for="dental-care" style="margin: 0;">تعليمات ما بعد العلاج والملاحظات</label>
+          <button type="button" class="btn btn-secondary btn-sm" id="generate-ai-care">✨ توليد التعليمات بالذكاء الاصطناعي</button>
+        </div>
+        <textarea id="dental-care" class="form-textarea" rows="2"></textarea>
+      </div>
+
       <div style="display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4);">
         <button type="button" class="btn btn-secondary" id="close-dental-modal">إلغاء</button>
-        <button type="submit" class="btn btn-primary" id="dental-submit-btn">حفظ السجل الطبي</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-assign-service" class="card" style="position: fixed; inset: 0; margin: auto; max-width: 32rem; height: fit-content; z-index: 100; display: none;">
-    <h3 style="margin-top: 0;">تحديد أو تخصيص خدمة الموعد</h3>
-    <form id="assign-service-form">
-      <input type="hidden" id="assign-appt-id">
-      <div class="form-group"><label class="form-label">اختر من خدمات العيادة المعتمدة</label><select id="assign-service-select" class="form-input" onchange="toggleCustomServiceInput(this.value)"><option value="">-- جاري تحميل الخدمات --</option></select></div>
-      <div class="form-group" id="custom-service-name-group" style="display: none;"><label class="form-label">أو اكتب اسم خدمة مخصصة (Customize)</label><input type="text" id="assign-custom-service" class="form-input"></div>
-      <div style="display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4);">
-        <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-assign-service').style.display='none'">إلغاء</button>
-        <button type="submit" class="btn btn-primary">حفظ وتحديث الخدمة</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="modal-complete-visit" class="card" style="position: fixed; inset: 0; margin: auto; max-width: 38rem; height: fit-content; z-index: 100; display: none; max-height: 90vh; overflow-y: auto;">
-    <h3 style="margin-top: 0; color: var(--text-brand);">🩺 توثيق الزيارة وإنشاء السجل الطبي</h3>
-    <form id="complete-visit-form">
-      <input type="hidden" id="cv-appt-id">
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; background: var(--surface-subtle); padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem;">
-        <div><label class="form-label" style="font-size: 12px;">هل تمت الزيارة؟</label><select id="cv-visit-completed" class="form-input" onchange="toggleVisitRecordFields(this.value)"><option value="1">نعم، تمت الزيارة</option><option value="0">لا، لم تتم بعد</option></select></div>
-        <div><label class="form-label" style="font-size: 12px;">هل تم عمل إجراء للمريض؟</label><select id="cv-procedure-done" class="form-input"><option value="1">نعم، تم الإجراء</option><option value="0">لا (كشف فقط)</option></select></div>
-        <div><label class="form-label" style="font-size: 12px;">كم زيارة احتاج المريض؟</label><input type="number" id="cv-visits-count" class="form-input" min="1" max="50" value="1" required></div>
-      </div>
-      <div id="cv-record-details-box">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="form-group"><label class="form-label">رقم السن المعالج</label><input type="text" id="cv-tooth" class="form-input" value="عام" required></div>
-          <div class="form-group"><label class="form-label">التكلفة الفعلية (دينار أردني)</label><input type="number" id="cv-cost" class="form-input" min="0" step="0.5" required></div>
-        </div>
-        <div class="form-group"><label class="form-label">التشخيص الطبي</label><input type="text" id="cv-diagnosis" class="form-input" required></div>
-        <div class="form-group"><label class="form-label">الإجراء / العلاج المنجز</label><input type="text" id="cv-treatment" class="form-input" required></div>
-        <div class="form-group"><label class="form-label">ملاحظات وتعليمات ما بعد الزيارة</label><textarea id="cv-notes" class="form-textarea" rows="2"></textarea></div>
-      </div>
-      <div style="display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4);">
-        <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-complete-visit').style.display='none'">إلغاء</button>
-        <button type="submit" class="btn btn-primary">حفظ الزيارة وترحيل السجل والمالية</button>
+        <button type="submit" class="btn btn-primary" id="dental-submit-btn">حفظ السجل الطبي وترحيله</button>
       </div>
     </form>
   </div>

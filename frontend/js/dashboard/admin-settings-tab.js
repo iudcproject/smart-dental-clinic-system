@@ -3,6 +3,22 @@ import { apiRequest } from '../core/app-shell.js';
 export function initAdminSettingsTab() {
   document.getElementById('clinic-settings-form')?.addEventListener('submit', saveClinicSettings);
   document.getElementById('upload-bg-video-btn')?.addEventListener('click', handleVideoUpload);
+  document.getElementById('bg-video-file-input')?.addEventListener('change', (e) => {
+    const file = e.target?.files?.[0];
+    if (!file) return;
+    const probe = document.createElement('video');
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = () => {
+      const dur = Number(probe.duration);
+      URL.revokeObjectURL(probe.src);
+      const durInput = document.getElementById('set-bg-video-duration');
+      if (durInput && !Number.isNaN(dur) && dur > 0) {
+        durInput.value = dur.toFixed(1);
+      }
+    };
+    probe.onerror = () => URL.revokeObjectURL(probe.src);
+    probe.src = URL.createObjectURL(file);
+  });
 }
 
 export async function loadClinicSettingsForm() {
@@ -69,6 +85,18 @@ export async function loadClinicSettingsForm() {
     }
     stepsList.forEach((st) => window.addVisitStepRow(st.title, st.desc));
 
+    const privTitleEl = document.getElementById('set-privacy-title');
+    const privContentEl = document.getElementById('set-privacy-content');
+    const termsTitleEl = document.getElementById('set-terms-title');
+    const termsContentEl = document.getElementById('set-terms-content');
+    if (privTitleEl) privTitleEl.value = data.privacy_policy_title || 'سياسة الخصوصية وحماية البيانات الطبية';
+    if (privContentEl) privContentEl.value = data.privacy_policy_content || '';
+    if (termsTitleEl) termsTitleEl.value = data.terms_title || 'الشروط والأحكام وسياسة المواعيد';
+    if (termsContentEl) termsContentEl.value = data.terms_content || '';
+
+    const videoDurInput = document.getElementById('set-bg-video-duration');
+    if (videoDurInput) videoDurInput.value = data.bg_video_duration || '10';
+
     const minHours = String(data.min_booking_hours || '3');
     const selectEl = document.getElementById('set-min-hours-select');
     const customInput = document.getElementById('set-min-hours-custom');
@@ -120,7 +148,12 @@ async function saveClinicSettings(e) {
     special_hours: (specialStatus === 'custom' && spStart && spEnd) ? `${spStart} - ${spEnd}` : '',
     clinic_phone: phoneNum ? `${phonePrefix} ${phoneNum}` : '',
     clinic_email: email,
-    min_booking_hours: selectVal === 'custom' ? document.getElementById('set-min-hours-custom').value : selectVal
+    min_booking_hours: selectVal === 'custom' ? document.getElementById('set-min-hours-custom').value : selectVal,
+    bg_video_duration: document.getElementById('set-bg-video-duration')?.value || '10',
+    privacy_policy_title: document.getElementById('set-privacy-title')?.value.trim() || '',
+    privacy_policy_content: document.getElementById('set-privacy-content')?.value.trim() || '',
+    terms_title: document.getElementById('set-terms-title')?.value.trim() || '',
+    terms_content: document.getElementById('set-terms-content')?.value.trim() || ''
   };
 
   try {
@@ -153,28 +186,40 @@ async function handleVideoUpload() {
     return ClinicUI.showToast('حجم الفيديو يتجاوز 4 ميجابايت! يرجى ضغط الفيديو ليشتغل بسلاسة.', 'error');
   }
 
-  const validDuration = await new Promise((resolve) => {
+  const detectedDuration = await new Promise((resolve) => {
     const v = document.createElement('video');
     v.preload = 'metadata';
-    v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); resolve(v.duration <= 15.5); };
-    v.onerror = () => { URL.revokeObjectURL(v.src); resolve(false); };
+    v.onloadedmetadata = () => {
+      const dur = Number(v.duration);
+      URL.revokeObjectURL(v.src);
+      resolve(dur > 0 && dur <= 15.5 ? dur : 0);
+    };
+    v.onerror = () => { URL.revokeObjectURL(v.src); resolve(0); };
     v.src = URL.createObjectURL(file);
   });
 
-  if (!validDuration) {
+  if (!detectedDuration) {
     fileInput.value = '';
     return ClinicUI.showToast('مدة الفيديو تتجاوز 15 ثانية! يرجى تقصير المدة لـ 15 ثانية كحد أقصى.', 'error');
   }
 
+  const durInput = document.getElementById('set-bg-video-duration');
+  const finalDuration = Number(detectedDuration.toFixed(1));
+  if (durInput) durInput.value = String(finalDuration);
+
   const btn = document.getElementById('upload-bg-video-btn');
   ClinicUI.setButtonLoading(btn, true, 'جاري رفع الفيديو...');
   try {
-    await apiRequest('/api/settings/upload-video', {
+    const res = await apiRequest('/api/settings/upload-video', {
       method: 'POST',
-      headers: { 'Content-Type': 'video/mp4', 'X-File-Name': file.name },
+      headers: {
+        'Content-Type': 'video/mp4',
+        'X-File-Name': file.name,
+        'X-Video-Duration': String(finalDuration)
+      },
       body: file
     });
-    ClinicUI.showToast('تم تحديث الفيديو الخلفي (dental-bg.mp4) بنجاح!');
+    ClinicUI.showToast(res.message || 'تم تحديث الفيديو الخلفي (dental-bg.mp4) بنجاح!');
     fileInput.value = '';
   } catch (err) {
     ClinicUI.showToast(err.message, 'error');
@@ -183,24 +228,41 @@ async function handleVideoUpload() {
   }
 }
 
+window.switchSettingsSubtab = (paneId, btn) => {
+  document.querySelectorAll('#tab-settings .settings-subpane').forEach((pane) => pane.classList.remove('active'));
+  document.querySelectorAll('#tab-settings .settings-subtab-btn').forEach((b) => b.classList.remove('active'));
+  document.getElementById(paneId)?.classList.add('active');
+  btn?.classList.add('active');
+};
+
 window.toggleEditField = (id, btn) => {
   const input = document.getElementById(id);
-  const locked = input.hasAttribute('readonly');
-  if (locked) {
+  if (!input) return;
+  const isEn = (document.documentElement.lang || localStorage.getItem('app_lang') || 'ar') === 'en';
+  const isReadOnly = input.hasAttribute('readonly');
+  if (isReadOnly) {
     input.removeAttribute('readonly');
     input.style.backgroundColor = '';
     input.style.cursor = '';
     input.focus();
-    btn.textContent = 'إقفال';
-    btn.classList.replace('btn-secondary', 'btn-primary');
+    if (btn) btn.textContent = isEn ? 'Lock' : 'قفل';
   } else {
     input.setAttribute('readonly', 'true');
     input.style.backgroundColor = 'var(--surface-subtle)';
     input.style.cursor = 'not-allowed';
-    btn.textContent = 'تعديل';
-    btn.classList.replace('btn-primary', 'btn-secondary');
+    if (btn) btn.textContent = isEn ? 'Edit' : 'تعديل';
   }
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const settingsForm = document.getElementById('clinic-settings-form');
+  settingsForm?.addEventListener('submit', () => {
+    const clinicNameVal = document.getElementById('set-clinic-name')?.value?.trim();
+    if (clinicNameVal) {
+      localStorage.setItem('clinic_name', clinicNameVal);
+    }
+  });
+});
 
 window.handleSpecialStatus = (val) => {
   document.getElementById('special-hours-div').style.display = val === 'custom' ? 'block' : 'none';

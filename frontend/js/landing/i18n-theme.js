@@ -48,9 +48,10 @@
       lbl_doctor: 'الطبيب المعالج',
       lbl_service: 'نوع الخدمة المطلوبة',
       lbl_date: 'تاريخ الزيارة',
-      lbl_time: 'الوقت المفضل (09:00 ص - 08:00 م)',
-      lbl_notes: 'ملاحظات إضافية للطبيب (اختياري)',
-      ph_notes: 'أذكر أي حساسية دوائية أو تفاصيل تود إبلاغ الطبيب بها',
+      lbl_time: 'الوقت المفضل للزيارة',
+      lbl_notes: 'ملاحظات إضافية للطبيب أو وصف الأعراض (اختياري)',
+      btn_ai_note: 'اقتراح تشخيص وصياغة الملاحظة بالذكاء الاصطناعي',
+      ph_notes: 'اكتب أعراضك باختصار (مثل: ألم عند شرب البارد في الضرس العلوي) ثم اضغط زر الذكاء الاصطناعي لصياغة الملاحظة واقتراح التشخيص',
       btn_confirm_booking: 'تأكيد طلب الموعد',
       contact_title: 'معلومات التواصل والموقع',
       contact_sub: 'يسعدنا استقبالكم في عيادتنا أو الرد على استفساراتكم على مدار الأسبوع',
@@ -103,9 +104,10 @@
       lbl_doctor: 'Attending Doctor',
       lbl_service: 'Required Service',
       lbl_date: 'Visit Date',
-      lbl_time: 'Preferred Time (09:00 AM - 08:00 PM)',
-      lbl_notes: 'Additional Notes for Doctor (Optional)',
-      ph_notes: 'Mention any drug allergies or details you wish to share',
+      lbl_time: 'Preferred Visit Time',
+      lbl_notes: 'Additional Notes for Doctor or Symptoms (Optional)',
+      btn_ai_note: 'Suggest Diagnosis & Format Note with AI',
+      ph_notes: 'Briefly describe your symptoms (e.g., sensitivity to cold in upper molar) then click AI assist',
       btn_confirm_booking: 'Confirm Appointment Request',
       contact_title: 'Contact Info & Location',
       contact_sub: 'We are pleased to welcome you to our clinic or answer your inquiries throughout the week',
@@ -189,6 +191,10 @@
     if (prevDoc && state.doctorSelect) state.doctorSelect.setValue(prevDoc);
     if (prevSvc && state.serviceSelect) state.serviceSelect.setValue(prevSvc);
     state.renderHeaderAuth?.();
+    await state.checkAuthStatus?.();
+    if (newLang === 'en') {
+      await window.ClinicUI?.translateDynamicElements?.(document.body);
+    }
   };
 
   window.ClinicLanding.getThemeButtonHtml = getThemeButtonHtml;

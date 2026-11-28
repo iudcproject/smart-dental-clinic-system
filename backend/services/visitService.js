@@ -9,10 +9,86 @@ const extraColumns = [
 ];
 extraColumns.forEach((sql) => { try { db.prepare(sql).run(); } catch (e) {} });
 
+const ARABIC_DAYS = {
+  'الأحد': 0,
+  'الاحد': 0,
+  'الإثنين': 1,
+  'الاثنين': 1,
+  'الثلاثاء': 2,
+  'الأربعاء': 3,
+  'الاربعاء': 3,
+  'الخميس': 4,
+  'الجمعة': 5,
+  'السبت': 6
+};
+
 function createHttpError(status, message) {
   const err = new Error(message);
   err.status = status;
   return err;
+}
+
+function validateClinicWorkingSchedule(year, month, day, startTime) {
+  const rows = db.prepare(`
+    SELECT setting_key, setting_value FROM clinic_settings
+    WHERE setting_key IN ('working_hours', 'work_days_from', 'work_days_to', 'special_day', 'special_status', 'special_hours')
+  `).all();
+
+  const settings = {};
+  rows.forEach((r) => { settings[r.setting_key] = r.setting_value; });
+
+  let workStart = '09:00';
+  let workEnd = '20:00';
+  const regularMatch = String(settings.working_hours || '').trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
+  if (regularMatch) {
+    workStart = regularMatch[1];
+    workEnd = regularMatch[2];
+  }
+
+  const dayOfWeek = new Date(year, month - 1, day).getDay();
+  const specialDayName = String(settings.special_day || '').trim();
+  let specialDayIdx = ARABIC_DAYS[specialDayName];
+  let specialStatus = settings.special_status;
+
+  if (specialDayIdx === undefined && String(settings.working_hours || '').includes('الجمعة عطلة')) {
+    specialDayIdx = 5;
+    specialStatus = 'closed';
+  }
+
+  if (specialDayIdx !== undefined && dayOfWeek === specialDayIdx) {
+    const effectiveStatus = specialStatus || 'closed';
+    if (effectiveStatus === 'closed') {
+      throw createHttpError(400, `عذراً، العيادة مغلقة في يوم ${specialDayName || 'الجمعة'} حسب جدول العمل الرسمي`);
+    }
+    if (effectiveStatus === 'custom') {
+      const spMatch = String(settings.special_hours || '').trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
+      if (spMatch) {
+        const [, spStart, spEnd] = spMatch;
+        if (startTime < spStart || startTime > spEnd) {
+          throw createHttpError(400, `عذراً، ساعات العمل المخصصة ليوم ${specialDayName || 'العطلة'} هي (${spStart} - ${spEnd})`);
+        }
+      }
+      return;
+    }
+  }
+
+  const fromName = String(settings.work_days_from || '').trim();
+  const toName = String(settings.work_days_to || '').trim();
+  const fromIdx = ARABIC_DAYS[fromName];
+  const toIdx = ARABIC_DAYS[toName];
+
+  if (fromIdx !== undefined && toIdx !== undefined) {
+    const isWorkingDay = fromIdx <= toIdx
+      ? (dayOfWeek >= fromIdx && dayOfWeek <= toIdx)
+      : (dayOfWeek >= fromIdx || dayOfWeek <= toIdx);
+    if (!isWorkingDay) {
+      throw createHttpError(400, `عذراً، أيام العمل الرسمية للعيادة هي من ${fromName} إلى ${toName}`);
+    }
+  }
+
+  if (startTime < workStart || startTime > workEnd) {
+    throw createHttpError(400, `عذراً، وقت الحجز خارج ساعات العمل الرسمية للعيادة (${workStart} - ${workEnd})`);
+  }
 }
 
 // 1. التحقق من شروط الحجز وإنشاء الموعد مع إشعار الطبيب
@@ -24,13 +100,13 @@ function createAppointment(user, payload) {
   if (!targetDoctorId || !date || !start_time) {
     throw createHttpError(400, 'الطبيب والتاريخ والساعة مطلوبة');
   }
-  if (start_time < '09:00' || start_time > '20:00') {
-    throw createHttpError(400, 'عذراً، وقت الحجز خارج ساعات العمل الرسمية للعيادة (09:00 ص - 08:00 م)');
-  }
 
   const now = new Date();
   const [year, month, day] = date.split('-').map(Number);
   const [h, m] = start_time.split(':').map(Number);
+
+  validateClinicWorkingSchedule(year, month, day, start_time);
+
   const appointmentDateTime = new Date(year, month - 1, day, h, m, 0, 0);
 
   if (!isStaff) {

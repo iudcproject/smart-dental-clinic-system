@@ -188,10 +188,28 @@ window.openBookingModalForPatient = async (preselectedPatientId = '') => {
   modal.style.display = 'block';
 
   try {
-    const requests = [apiRequest('/api/doctors-list'), apiRequest('/api/services')];
+    const requests = [
+      apiRequest('/api/doctors-list'),
+      apiRequest('/api/services'),
+      apiRequest('/api/settings')
+    ];
     if (isStaff) requests.push(apiRequest('/api/patients'));
 
-    const [docData, servData, patData] = await Promise.all(requests);
+    const [docData, servData, settingsData, patData] = await Promise.all(requests);
+
+    const hintEl = document.getElementById('book-time-hint');
+    if (hintEl && settingsData) {
+      const hoursText = settingsData.working_hours || '09:00 - 20:00';
+      const daysText = (settingsData.work_days_from && settingsData.work_days_to)
+        ? `(${settingsData.work_days_from} - ${settingsData.work_days_to})`
+        : '';
+      const specialText = settingsData.special_day
+        ? (settingsData.special_status === 'custom' && settingsData.special_hours
+            ? ` | ${settingsData.special_day}: ${settingsData.special_hours}`
+            : ` | ${settingsData.special_day}: مغلق`)
+        : '';
+      hintEl.textContent = `أوقات العمل الرسمية ${daysText}: ${hoursText}${specialText}`;
+    }
 
     if (currentUser.role === 'doctor') {
       doctorSelect.innerHTML = `<option value="${currentUser.id}" selected>${ClinicUI.escapeHtml(currentUser.name)}</option>`;

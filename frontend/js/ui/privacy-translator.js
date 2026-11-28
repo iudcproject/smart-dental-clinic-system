@@ -119,6 +119,107 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+  async function initLegalPagesRuntime() {
+    const legalPageType = document.body?.getAttribute('data-legal-page');
+    if (!legalPageType) return;
+
+    const getThemeSvg = (isDark) => (isDark
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>');
+
+    if (typeof window.toggleDarkMode !== 'function') {
+      window.toggleDarkMode = function () {
+        const isDark = document.documentElement.classList.toggle('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        const btn = document.getElementById('theme-toggle-btn');
+        if (btn) btn.innerHTML = getThemeSvg(isDark);
+      };
+    }
+
+    if (typeof window.toggleLanguage !== 'function') {
+      window.toggleLanguage = function () {
+        const currentLang = document.documentElement.lang || localStorage.getItem('app_lang') || 'ar';
+        const nextLang = currentLang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('app_lang', nextLang);
+        location.reload();
+      };
+    }
+
+    const isDark = localStorage.getItem('theme') === 'dark';
+    if (isDark) document.documentElement.classList.add('dark-mode');
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) themeBtn.innerHTML = getThemeSvg(isDark);
+
+    const lang = localStorage.getItem('app_lang') || 'ar';
+    const isEn = lang === 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+    const langBtn = document.getElementById('lang-toggle-btn');
+    if (langBtn) langBtn.textContent = isEn ? 'عربي' : 'EN';
+
+    const uiDict = {
+      back_home: isEn ? 'Back to Home' : 'العودة للرئيسية',
+      last_updated: isEn ? 'Last updated: November 2026' : 'آخر تحديث: نوفمبر 2026',
+      footer_location: isEn ? 'Dental Clinic - Amman, Jordan.' : 'لطب الأسنان - عمّان، الأردن.',
+      nav_home: isEn ? 'Home' : 'الرئيسية',
+      nav_privacy: isEn ? 'Privacy Policy' : 'سياسة الخصوصية',
+      nav_terms: isEn ? 'Terms & Conditions' : 'الشروط والأحكام'
+    };
+    document.querySelectorAll('[data-legal-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-legal-i18n');
+      if (uiDict[k]) el.textContent = uiDict[k];
+    });
+
+    try {
+      const res = await fetch('/api/settings');
+      if (res.ok) {
+        const settings = await res.json();
+        let clinicName = settings.clinic_name || 'عيادة الابتسامة الذكية';
+        if (isEn) {
+          clinicName = clinicName.trim() === 'عيادة الابتسامة الذكية'
+            ? 'Smart Smile Dental Clinic'
+            : await autoTranslateText(clinicName, 'en');
+        }
+        document.querySelectorAll('[data-setting="clinic_name"]').forEach((el) => {
+          el.textContent = clinicName;
+        });
+
+        const titleKey = legalPageType === 'privacy' ? 'privacy_policy_title' : 'terms_title';
+        const contentKey = legalPageType === 'privacy' ? 'privacy_policy_content' : 'terms_content';
+
+        const titleEl = document.getElementById('legal-page-title');
+        if (titleEl && settings[titleKey]) {
+          titleEl.textContent = isEn ? await autoTranslateText(settings[titleKey], 'en') : settings[titleKey];
+        }
+        if (titleEl) {
+          document.title = `${titleEl.textContent} | ${clinicName}`;
+        }
+
+        const bodyEl = document.getElementById('legal-article-body');
+        if (bodyEl && settings[contentKey] && settings[contentKey].trim()) {
+          const paragraphs = settings[contentKey].split(/\n+/).map((line) => line.trim()).filter(Boolean);
+          const rendered = [];
+          for (const p of paragraphs) {
+            const text = isEn ? await autoTranslateText(p, 'en') : p;
+            const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            rendered.push(`<p style="color: var(--text-secondary); line-height: 1.85; margin-bottom: var(--space-4);">${safe}</p>`);
+          }
+          bodyEl.innerHTML = rendered.join('');
+        }
+      }
+    } catch (e) {}
+
+    if (isEn) {
+      await translateDynamicElements(document.body);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLegalPagesRuntime);
+  } else {
+    initLegalPagesRuntime();
+  }
+
   window.ClinicUIModules.privacyTranslator = {
     initCookieAndAnalytics,
     autoTranslateText,

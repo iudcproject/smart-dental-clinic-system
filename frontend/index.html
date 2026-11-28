@@ -79,7 +79,6 @@
       <nav class="nav-links" aria-label="التنقل الرئيسي">
         <a href="#services" data-i18n="nav_services">الخدمات والأسعار</a>
         <a href="#booking" data-i18n="nav_booking">حجز موعد</a>
-        <a href="#doctors" data-i18n="nav_doctors">الكادر الطبي</a>
         <a href="#contact" data-i18n="nav_contact">الموقع وساعات العمل</a>
       </nav>
 
@@ -141,10 +140,10 @@
             </div>
 
             <!-- بطاقة خطوات الزيارة السريعة -->
-            <aside id="visit-steps-card" class="card" aria-label="خطوات حجز الموعد" style="display: flex; flex-direction: column; max-height: 410px;">
+            <aside id="visit-steps-card" class="card" aria-label="خطوات حجز الموعد" style="display: flex; flex-direction: column; height: 410px; max-height: 410px; width: 100%; max-width: 100%; min-width: 0; overflow: hidden;">
               <h2 style="margin: 0 0 var(--space-3); font-size: var(--text-lg); flex-shrink: 0;" data-setting="visit_steps_title" data-i18n="journey_title">كيف تتم زيارتك في العيادة؟</h2>
 
-              <div id="visit-steps-scroll-area" style="overflow-y: auto; padding-inline-end: 6px; flex: 1 1 auto; scrollbar-width: thin;">
+              <div id="visit-steps-scroll-area" style="overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-inline-end: 6px; flex: 1 1 auto; min-width: 0; scrollbar-width: thin;">
                 <ol id="dynamic-visit-steps-list" style="margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm);">
                   <li>
                     <strong style="color: var(--text-primary);" data-i18n="step_1_title">1. استشارة وتقييم أولي:</strong>
@@ -247,15 +246,25 @@
                     </div>
 
                     <div class="form-group">
-                      <label for="booking-time" class="form-label" data-i18n="lbl_time">الوقت المفضل</label>
+                      <label for="booking-time" class="form-label" data-i18n="lbl_time">الوقت المفضل للزيارة</label>
                       <input type="time" id="booking-time" class="form-input" required>
+                      <small id="booking-time-hint" style="display: block; font-size: 12px; color: var(--text-muted); margin-top: 4px;" data-setting="working_hours_hint">السبت إلى الخميس: 09:00 - 20:00 (الجمعة عطلة)</small>
                       <span class="field-error" id="booking-time-error"></span>
                     </div>
                   </div>
 
-                  <div class="form-group">
-                    <label for="booking-notes" class="form-label" data-i18n="lbl_notes">ملاحظات إضافية للطبيب (اختياري)</label>
-                    <textarea id="booking-notes" class="form-textarea" rows="2" placeholder="أذكر أي حساسية دوائية أو تفاصيل تود إبلاغ الطبيب بها" data-i18n-placeholder="ph_notes"></textarea>
+                  <div class="form-group" style="margin-top: var(--space-2);">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2);">
+                      <label for="booking-notes" class="form-label" style="margin: 0;" data-i18n="lbl_notes">ملاحظات إضافية للطبيب أو وصف الأعراض (اختياري)</label>
+                      <button type="button" id="booking-ai-assist-btn" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; padding: 0.45rem 0.85rem;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1"/>
+                        </svg>
+                        <span data-i18n="btn_ai_note">اقتراح تشخيص وصياغة الملاحظة بالذكاء الاصطناعي</span>
+                      </button>
+                    </div>
+                    <textarea id="booking-notes" class="form-textarea" rows="3" style="line-height: 1.6; padding: 0.75rem 0.9rem;" placeholder="اكتب أعراضك باختصار (مثل: ألم عند شرب البارد في الضرس العلوي) ثم اضغط زر الذكاء الاصطناعي لصياغة الملاحظة واقتراح التشخيص" data-i18n-placeholder="ph_notes"></textarea>
+                    <small id="booking-ai-hint" style="display: none; font-size: 13px; color: var(--text-brand); font-weight: 600; margin-top: 6px;"></small>
                   </div>
 
                   <button type="submit" id="booking-submit-btn" class="btn btn-primary btn-lg" style="width: 100%;">
@@ -325,18 +334,18 @@
             </div>
           </section>
 
-          <footer class="site-footer" style="width: 100%; border-radius: 16px;">
-            <div class="container footer-inner">
-              <div>
-                <strong style="color: var(--text-primary);" data-setting="clinic_name" data-i18n="clinic_name">عيادة الابتسامة الذكية لطب الأسنان</strong>
-                <span style="margin-inline: var(--space-2);">-</span>
+          <footer class="site-footer landing-floating-footer">
+            <div class="footer-inner">
+              <div class="footer-copy">
+                <strong data-setting="clinic_name" data-i18n="clinic_name">عيادة الابتسامة الذكية لطب الأسنان</strong>
+                <span class="footer-sep" aria-hidden="true">|</span>
                 <span data-i18n="footer_rights">جميع الحقوق محفوظة © 2026</span>
               </div>
-              <div style="display: flex; gap: var(--space-4);">
+              <nav class="footer-nav-links" aria-label="روابط قانونية">
                 <a href="/privacy.html" data-i18n="footer_privacy">سياسة الخصوصية</a>
                 <a href="/terms.html" data-i18n="footer_terms">شروط الاستخدام</a>
                 <a href="/login.html" data-i18n="footer_portal">بوابة الكادر الطبي</a>
-              </div>
+              </nav>
             </div>
           </footer>
         </div>

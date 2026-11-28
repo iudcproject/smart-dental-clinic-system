@@ -36,9 +36,15 @@ export function loadProfileForm() {
   document.getElementById('prof-phone').value = activeUser.phone || '';
 }
 
+function isEnglish() {
+  return (document.documentElement.lang || localStorage.getItem('app_lang') || 'ar') === 'en';
+}
+
 function renderFinanceTransactionsRows(rows) {
   const txTbody = document.getElementById('finance-transactions-tbody');
   if (!txTbody) return;
+  const isEn = isEnglish();
+  const currency = isEn ? 'JOD' : 'دينار';
   txTbody.innerHTML = rows.length
     ? rows.map((t) => `
         <tr>
@@ -46,10 +52,10 @@ function renderFinanceTransactionsRows(rows) {
           <td><strong>${ClinicUI.escapeHtml(t.patient_name)}</strong></td>
           <td>${ClinicUI.escapeHtml(t.doctor_name)}</td>
           <td>${ClinicUI.escapeHtml(t.service_name)}</td>
-          <td><span class="fin-status-pill">${t.status === 'completed' ? 'مكتمل ومحصّل' : 'مؤكد'}</span></td>
-          <td><strong style="color: var(--text-brand);">${t.amount} دينار</strong></td>
+          <td><span class="fin-status-pill">${t.status === 'completed' ? (isEn ? 'Completed & Collected' : 'مكتمل ومحصّل') : (isEn ? 'Confirmed' : 'مؤكد')}</span></td>
+          <td><strong style="color: var(--text-brand);">${t.amount} ${currency}</strong></td>
         </tr>`).join('')
-    : `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">لا توجد معاملات مالية مطابقة.</td></tr>`;
+    : `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">${isEn ? 'No matching financial transactions found.' : 'لا توجد معاملات مالية مطابقة.'}</td></tr>`;
 }
 
 window.filterFinanceTransactions = () => {
@@ -66,6 +72,8 @@ window.filterFinanceTransactions = () => {
 
 export async function loadFinanceReport() {
   try {
+    const isEn = isEnglish();
+    const currency = isEn ? 'JOD' : 'دينار';
     const from = document.getElementById('fin-date-from')?.value || '';
     const to = document.getElementById('fin-date-to')?.value || '';
     const params = new URLSearchParams();
@@ -75,10 +83,10 @@ export async function loadFinanceReport() {
     const data = await apiRequest(`/api/finance/summary?${params.toString()}`);
     const totalRev = Number(data.totalRevenue || 0);
 
-    document.getElementById('finance-total-revenue').textContent = `${totalRev} دينار`;
-    document.getElementById('finance-expected-revenue').textContent = `${data.expectedRevenue || 0} دينار`;
+    document.getElementById('finance-total-revenue').textContent = `${totalRev} ${currency}`;
+    document.getElementById('finance-expected-revenue').textContent = `${data.expectedRevenue || 0} ${currency}`;
     document.getElementById('finance-paid-count').textContent = data.paidCount || 0;
-    document.getElementById('finance-avg-revenue').textContent = `${data.averageRevenue || 0} دينار`;
+    document.getElementById('finance-avg-revenue').textContent = `${data.averageRevenue || 0} ${currency}`;
 
     const servicesTbody = document.getElementById('finance-services-tbody');
     servicesTbody.innerHTML = data.revenueByService?.length
@@ -91,7 +99,7 @@ export async function loadFinanceReport() {
               <td>
                 <div class="fin-progress-wrap">
                   <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                    <strong style="color: var(--text-brand);">${s.revenue} دينار</strong>
+                    <strong style="color: var(--text-brand);">${s.revenue} ${currency}</strong>
                     <span style="color: var(--text-muted);">${pct}%</span>
                   </div>
                   <div class="fin-progress-track"><div class="fin-progress-fill" style="width: ${pct}%;"></div></div>
@@ -99,7 +107,7 @@ export async function loadFinanceReport() {
               </td>
             </tr>`;
         }).join('')
-      : `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">لا توجد إيرادات مسجلة في هذه الفترة.</td></tr>`;
+      : `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">${isEn ? 'No revenue recorded in this period.' : 'لا توجد إيرادات مسجلة في هذه الفترة.'}</td></tr>`;
 
     const doctorsTbody = document.getElementById('finance-doctors-tbody');
     if (doctorsTbody) {
@@ -113,7 +121,7 @@ export async function loadFinanceReport() {
                 <td>
                   <div class="fin-progress-wrap">
                     <div style="display: flex; justify-content: space-between; font-size: 12px;">
-                      <strong style="color: var(--text-brand);">${d.revenue} دينار</strong>
+                      <strong style="color: var(--text-brand);">${d.revenue} ${currency}</strong>
                       <span style="color: var(--text-muted);">${pct}%</span>
                     </div>
                     <div class="fin-progress-track"><div class="fin-progress-fill" style="width: ${pct}%;"></div></div>
@@ -121,7 +129,7 @@ export async function loadFinanceReport() {
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">لا توجد بيانات للأطباء في هذه الفترة.</td></tr>`;
+        : `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">${isEn ? 'No doctor data available for this period.' : 'لا توجد بيانات للأطباء في هذه الفترة.'}</td></tr>`;
     }
 
     lastFinanceTransactions = data.transactions || [];
@@ -140,8 +148,13 @@ window.resetFinanceFilter = () => {
 };
 
 window.exportFinanceCSV = () => {
-  if (!lastFinanceTransactions.length) return ClinicUI.showToast('لا توجد بيانات مالية لتصديرها', 'warning');
-  const headers = ['التاريخ', 'الوقت', 'المريض', 'الطبيب', 'الخدمة', 'الحالة', 'المبلغ (دينار)'];
+  const isEn = isEnglish();
+  if (!lastFinanceTransactions.length) {
+    return ClinicUI.showToast(isEn ? 'No financial data to export' : 'لا توجد بيانات مالية لتصديرها', 'warning');
+  }
+  const headers = isEn
+    ? ['Date', 'Time', 'Patient', 'Doctor', 'Service', 'Status', 'Amount (JOD)']
+    : ['التاريخ', 'الوقت', 'المريض', 'الطبيب', 'الخدمة', 'الحالة', 'المبلغ (دينار)'];
   const rows = lastFinanceTransactions.map((t) => [t.date, t.start_time, `"${t.patient_name}"`, `"${t.doctor_name}"`, `"${t.service_name}"`, t.status, t.amount]);
   const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

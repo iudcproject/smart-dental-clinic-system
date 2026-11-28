@@ -12,6 +12,7 @@ html, body, main, .hero-section, .section-block, .page-shell {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
   background-color: #f8fafc;
   transition: background-color 0.4s ease;
 }
@@ -27,11 +28,14 @@ html, body, main, .hero-section, .section-block, .page-shell {
   opacity: 0.55;
   filter: brightness(1.04) contrast(1.05);
   transform: scale(1.12) translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   will-change: transform;
   transition: opacity 0.4s ease, filter 0.4s ease;
 }
 
-.dark-mode #dental-bg-video {
+.dark-mode #dental-bg-video,
+.dark-mode #dental-bg-canvas {
   opacity: 0.45;
   filter: brightness(0.75) contrast(1.15);
 }
@@ -39,8 +43,20 @@ html, body, main, .hero-section, .section-block, .page-shell {
 /* ============================================================
    2. الشريط العلوي (Navbar) والشريط السفلي (Footer) الزجاجيان
    ============================================================ */
+.site-header, header, .navbar {
+  position: fixed !important;
+  top: 0 !important;
+  inset-inline: 0 !important;
+  width: 100% !important;
+  z-index: 120 !important;
+}
+
+main {
+  padding-top: var(--header-height, 4.5rem);
+}
+
 .site-header, header, .navbar, .site-footer, footer {
-  background: rgba(255, 255, 255, 0.72) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
   backdrop-filter: blur(18px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
   border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -66,6 +82,88 @@ html, body, main, .hero-section, .section-block, .page-shell {
 
 .dark-mode .site-header a:hover, .dark-mode .site-footer a:hover {
   color: #38bdf8 !important;
+}
+
+.landing-floating-footer {
+  max-width: 52rem;
+  width: 100%;
+  margin: 3.75rem auto 0.5rem !important;
+  padding: 0.85rem 1.5rem !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+}
+
+.dark-mode .landing-floating-footer {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+}
+
+.landing-floating-footer .footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.landing-floating-footer .footer-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.landing-floating-footer .footer-copy strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.landing-floating-footer .footer-sep {
+  opacity: 0.45;
+}
+
+.landing-floating-footer .footer-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.landing-floating-footer .footer-nav-links a {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.landing-floating-footer .footer-nav-links a:hover {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0d9488 !important;
+}
+
+.dark-mode .landing-floating-footer .footer-nav-links a:hover {
+  background: rgba(45, 212, 191, 0.16);
+  color: #5eead4 !important;
+}
+
+@media (max-width: 768px) {
+  .landing-floating-footer {
+    margin-top: 2.25rem !important;
+    border-radius: 16px !important;
+    padding: 1rem 1.15rem !important;
+  }
+  .landing-floating-footer .footer-inner {
+    flex-direction: column;
+    text-align: center;
+  }
 }
 
 #header-auth-actions .btn-secondary,
@@ -132,17 +230,17 @@ main, .site-header, .site-footer {
 
 .service-card, .card, .doctor-card, aside.card {
   background: rgba(255, 255, 255, 0.42) !important;
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
   border: 1px solid rgba(255, 255, 255, 0.65) !important;
   box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06) !important;
   border-radius: 16px !important;
   transform-style: preserve-3d;
-  will-change: transform;
   transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease, background 0.35s ease;
 }
 
 .service-card:hover, .doctor-card:hover, #visit-steps-card:hover, #contact.card:hover {
+  will-change: transform;
   border-color: rgba(13, 148, 136, 0.55) !important;
   box-shadow: 0 18px 38px rgba(13, 148, 136, 0.16) !important;
 }
@@ -292,6 +390,7 @@ main, .site-header, .site-footer {
 #cinematic-scroll-track {
   position: relative;
   height: auto;
+  overflow: visible;
 }
 
 #cinematic-viewport {
@@ -302,23 +401,18 @@ main, .site-header, .site-footer {
 }
 
 .cinematic-slide {
-  position: sticky;
-  top: 70px;
+  position: relative;
   width: 100%;
-  min-height: calc(100vh - 70px);
+  min-height: auto;
   padding: 2.5rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: rgba(248, 250, 252, 0.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -16px 40px rgba(15, 23, 42, 0.08);
+  contain: layout style;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transform-origin: center top;
-  will-change: transform, opacity;
-  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
 }
 
 .cinematic-slide[data-stage="0"] {
@@ -326,20 +420,20 @@ main, .site-header, .site-footer {
   border-radius: 0;
   box-shadow: none;
   background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .dark-mode .cinematic-slide:not([data-stage="0"]) {
-  background: rgba(15, 23, 42, 0.52);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
 }
 
-.cinematic-slide[data-stage="0"] { z-index: 1; }
-.cinematic-slide[data-stage="1"] { z-index: 2; }
-.cinematic-slide[data-stage="2"] { z-index: 3; }
-.cinematic-slide[data-stage="3"] { z-index: 4; }
+.cinematic-slide[data-stage="3"] {
+  margin-bottom: 0;
+  padding-bottom: 1.5rem;
+}
 
 .stage-dots {
   position: fixed;
@@ -374,10 +468,8 @@ html[dir="ltr"] .stage-dots {
 
 @media (max-width: 768px) {
   .cinematic-slide {
-    position: relative;
-    top: 0;
-    min-height: auto;
-    border-radius: 0;
+    padding: 2rem 1rem;
+    margin-bottom: 2rem;
   }
   .stage-dots {
     display: none;
@@ -396,4 +488,68 @@ html[dir="ltr"] .stage-dots {
   .doctor-card {
     transition: none;
   }
+  
+}
+
+/* ============================================================
+   8. التباعد التلقائي للبطاقات والليبلز ومنع التراكب عند الإضافة
+   ============================================================ */
+.cinematic-slide {
+  isolation: isolate;
+  gap: 2.25rem;
+}
+
+#dynamic-hero-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)) !important;
+  gap: 1.15rem 1.5rem !important;
+  align-items: start;
+  width: 100%;
+}
+
+#dynamic-hero-metrics > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#doctors-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important;
+  gap: 1.25rem !important;
+  align-items: stretch;
+}
+
+.services-grid {
+  gap: 1.5rem !important;
+  align-items: stretch;
+}
+
+.service-card,
+.doctor-card,
+#visit-steps-card,
+#contact.card {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.service-card:hover,
+.doctor-card:hover,
+#visit-steps-card:hover,
+#contact.card:hover {
+  z-index: 5;
+}
+
+#dynamic-visit-steps-list {
+  gap: 0.9rem !important;
+}
+
+#dynamic-visit-steps-list li {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }

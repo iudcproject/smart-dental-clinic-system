@@ -10,8 +10,32 @@
   <link rel="stylesheet" href="/css/animations.css">
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/landing.css">
+  <style>
+    .dark-mode body { background-color: #0b1120; color: #f8fafc; }
+    .dark-mode .site-header, .dark-mode .site-footer {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      color: #f8fafc !important;
+    }
+    .dark-mode .site-header a, .dark-mode .site-header span,
+    .dark-mode .site-footer, .dark-mode .site-footer a, .dark-mode .site-footer span {
+      color: #f1f5f9 !important;
+    }
+    .dark-mode .card {
+      background: rgba(15, 23, 42, 0.78) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+    }
+    .dark-mode .card h1, .dark-mode .card h2 { color: #ffffff !important; }
+    .dark-mode .card p { color: #cbd5e1 !important; }
+    .dark-mode .btn-secondary {
+      background: rgba(30, 41, 59, 0.9) !important;
+      color: #f8fafc !important;
+      border-color: rgba(45, 212, 191, 0.35) !important;
+    }
+  </style>
 </head>
-<body>
+<body data-legal-page="terms">
 
   <header class="site-header">
     <div class="container header-inner">
@@ -21,47 +45,61 @@
             <path d="M12 5.5c-1.5-1.5-3.8-2.5-6-2.5-3 0-5 2.4-5 5.5 0 3.8 1.9 7 3.1 11 .7 2.4 1.5 4.5 3.1 4.5 1.5 0 2-2.2 2.8-4.7.5-1.7 1.3-2.8 2-2.8s1.5 1.1 2 2.8c.8 2.5 1.3 4.7 2.8 4.7 1.6 0 2.4-2.1 3.1-4.5 1.2-4 3.1-7.2 3.1-11 0-3.1-2-5.5-5-5.5-2.2 0-4.5 1-6 2.5z"/>
           </svg>
         </span>
-        <span>عيادة الابتسامة الذكية</span>
+        <span data-setting="clinic_name">عيادة الابتسامة الذكية</span>
       </a>
-      <a href="/" class="btn btn-secondary btn-sm">العودة للرئيسية</a>
+      <div class="header-actions" style="display: flex; align-items: center; gap: var(--space-2);">
+        <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" class="btn btn-secondary btn-sm" aria-label="تبديل المظهر الليلي والنهاري">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()" class="btn btn-secondary btn-sm">EN</button>
+        <a href="/" class="btn btn-secondary btn-sm" data-legal-i18n="back_home">العودة للرئيسية</a>
+      </div>
     </div>
   </header>
 
   <main class="section-block">
     <div class="container" style="max-width: 48rem;">
       <article class="card animate-enter">
-        <h1 style="margin: 0 0 var(--space-2); font-size: var(--text-2xl);">الشروط والأحكام وسياسة المواعيد</h1>
-        <p style="margin: 0 0 var(--space-6); font-size: var(--text-xs); color: var(--text-muted);">آخر تحديث: نوفمبر 2026</p>
+        <h1 id="legal-page-title" style="margin: 0 0 var(--space-2); font-size: var(--text-2xl);">الشروط والأحكام وسياسة المواعيد</h1>
+        <p style="margin: 0 0 var(--space-6); font-size: var(--text-xs); color: var(--text-muted);" data-legal-i18n="last_updated">آخر تحديث: نوفمبر 2026</p>
 
-        <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">1. حجز المواعيد وتأكيدها</h2>
-        <p style="color: var(--text-secondary);">
-          يجب إرسال طلب حجز الموعد قبل موعد الزيارة بالمدة المعتمدة في العيادة على الأقل لضمان جاهزية الكادر الطبي وتنظيم جدول الجلسات دون تعارض.
-        </p>
+        <div id="legal-article-body">
+          <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">1. حجز المواعيد وتأكيدها</h2>
+          <p style="color: var(--text-secondary);">
+            يجب إرسال طلب حجز الموعد قبل موعد الزيارة بالمدة المعتمدة في العيادة على الأقل لضمان جاهزية الكادر الطبي وتنظيم جدول الجلسات دون تعارض.
+          </p>
 
-        <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">2. إخلاء المسؤولية الطبية للمساعد الذكي</h2>
-        <p style="color: var(--text-secondary);">
-          المعلومات والتوصيات المقدمة عبر المساعد الطبي الذكي على الموقع هي إرشادات تثقيفية أولية فقط، ولا تُعد تشخيصاً طبياً نهائياً ولا تغني عن الفحص السريري المباشر لدى طبيب الأسنان.
-        </p>
+          <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">2. إخلاء المسؤولية الطبية للمساعد الذكي</h2>
+          <p style="color: var(--text-secondary);">
+            المعلومات والتوصيات المقدمة عبر المساعد الطبي الذكي على الموقع هي إرشادات تثقيفية أولية فقط، ولا تُعد تشخيصاً طبياً نهائياً ولا تغني عن الفحص السريري المباشر لدى طبيب الأسنان.
+          </p>
 
-        <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">3. الأسعار والخطط العلاجية</h2>
-        <p style="color: var(--text-secondary);">
-          الأسعار المعروضة في قائمة الخدمات تمثل التكلفة المعتمدة للإجراء الأساسي، وقد يوضح الطبيب أي متطلبات إضافية بعد الفحص السريري قبل البدء بالعلاج.
-        </p>
+          <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">3. الأسعار والخطط العلاجية</h2>
+          <p style="color: var(--text-secondary);">
+            الأسعار المعروضة في قائمة الخدمات تمثل التكلفة المعتمدة للإجراء الأساسي، وقد يوضح الطبيب أي متطلبات إضافية بعد الفحص السريري قبل البدء بالعلاج.
+          </p>
 
-        <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">4. أمان الحساب</h2>
-        <p style="color: var(--text-secondary);">
-          يتحمل المستخدم مسؤولية الحفاظ على سرية كلمة المرور الخاصة بحسابه وعدم مشاركتها مع الغير.
-        </p>
+          <h2 style="font-size: var(--text-lg); margin: var(--space-5) 0 var(--space-2);">4. أمان الحساب</h2>
+          <p style="color: var(--text-secondary);">
+            يتحمل المستخدم مسؤولية الحفاظ على سرية كلمة المرور الخاصة بحسابه وعدم مشاركتها مع الغير.
+          </p>
+        </div>
       </article>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div style="font-size: var(--text-sm); color: var(--text-muted);">عيادة الابتسامة الذكية لطب الأسنان - عمّان، الأردن.</div>
+      <div style="font-size: var(--text-sm); color: var(--text-muted);">
+        <strong style="color: var(--text-primary);" data-setting="clinic_name">عيادة الابتسامة الذكية</strong>
+        <span> - </span>
+        <span data-legal-i18n="footer_location">لطب الأسنان - عمّان، الأردن.</span>
+      </div>
       <nav class="footer-links">
-        <a href="/">الرئيسية</a>
-        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/" data-legal-i18n="nav_home">الرئيسية</a>
+        <a href="/privacy.html" data-legal-i18n="nav_privacy">سياسة الخصوصية</a>
       </nav>
     </div>
   </footer>

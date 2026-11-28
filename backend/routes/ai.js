@@ -75,14 +75,18 @@ ${servicesList}
 // 2. توليد تعليمات ما بعد العلاج للطبيب لإرفاقها في سجل المريض
 router.post('/care-instructions', isDoctorOrAdmin, async (req, res) => {
   try {
-    const { treatment, tooth_number } = req.body;
-    if (!treatment) {
-      return res.status(400).json({ error: 'نوع العلاج مطلوب لتوليد التعليمات' });
+    const { treatment, diagnosis, tooth_number } = req.body;
+    const cleanTreatment = String(treatment || '').trim();
+    const cleanDiagnosis = String(diagnosis || '').trim();
+
+    if (!cleanTreatment && !cleanDiagnosis) {
+      return res.status(400).json({ error: 'يرجى إدخال التشخيص أو نوع العلاج لتوليد التعليمات' });
     }
 
     const prompt = `
 اكتب تعليمات طبية واضحة ومختصرة لما بعد الجلسة العلاجية لمريض أسنان باللغة العربية:
-- الإجراء العلاجي: ${treatment}
+- التشخيص الطبي: ${cleanDiagnosis || 'غير محدد'}
+- الإجراء العلاجي: ${cleanTreatment || 'حسب التقييم السريري'}
 - رقم/موقع السن: ${tooth_number || 'غير محدد'}
 اجعلها في 4 نقاط عملية سهلة التطبيق للمريض خلال أول 24 ساعة.
 `;
@@ -95,4 +99,48 @@ router.post('/care-instructions', isDoctorOrAdmin, async (req, res) => {
   }
 });
 
+// 3. صياغة الملاحظة الطبية واقتراح التشخيص المبدئي والخدمة المناسبة عند الحجز
+router.post('/booking-note', async (req, res) => {
+  try {
+    const symptoms = String(req.body?.symptoms || '').trim();
+    if (symptoms.length < 3) {
+      return res.status(400).json({ error: 'يرجى كتابة وصف مختصر للأعراض أو الشكوى أولاً' });
+    }
+
+    const services = db.prepare('SELECT id, name, description, price FROM dental_services').all();
+    const servicesCatalog = services.map((s) => `ID:${s.id} | ${s.name} (${s.price} دينار): ${s.description || ''}`).join('\n');
+
+    const prompt = `
+أنت مساعد طبي ذكي لعيادة أسنان في عمّان. المريض كتب الوصف التالي أثناء حجز موعد:
+"${symptoms}"
+
+خدمات العيادة المتاحة:
+${servicesCatalog}
+
+أرجع النتيجة بصيغة JSON صالحة فقط بدون أي نص خارج JSON وبالمفاتيح التالية:
+{
+  "preliminary_diagnosis": "تشخيص مبدئي مختصر وواضح للطبيب",
+  "formatted_note": "صياغة طبية منظمة تتضمن شكوى المريض والتشخيص المبدئي المقترح",
+  "suggested_service_id": رقم ID الأنسب من القائمة أو null
+}
+`;
+
+    const rawReply = await generateWithFallback(prompt);
+    const cleaned = rawReply.replace(/```json|```/gi, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    res.json({
+      preliminary_diagnosis: parsed.preliminary_diagnosis || '',
+      formatted_note: parsed.formatted_note || symptoms,
+      suggested_service_id: parsed.suggested_service_id || null
+    });
+  } catch (e) {
+    console.error('AI booking-note error:', e.message);
+    res.status(500).json({ error: 'تعذر صياغة الملاحظة بالذكاء الاصطناعي: ' + e.message });
+  }
+});
+
 module.exports = router;
+
+
+

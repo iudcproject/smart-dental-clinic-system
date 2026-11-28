@@ -18,6 +18,11 @@
   <link rel="stylesheet" href="/css/glass-auth.css">
 </head>
 <body class="auth-page">
+  <div id="auth-welcome-backdrop" class="auth-welcome-backdrop" aria-hidden="true">
+    <div class="auth-ambient-orb auth-orb-teal"></div>
+    <div class="auth-ambient-orb auth-orb-sky"></div>
+  </div>
+
   <div style="position: fixed; top: 1rem; left: 1rem; z-index: 100; display: flex; gap: 0.5rem;">
     <button type="button" id="theme-toggle-btn" onclick="toggleLoginTheme()" class="btn btn-secondary btn-sm" aria-label="تبديل المظهر الليلي والنهاري">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -45,7 +50,7 @@
   <main class="auth-main">
     <section class="auth-card animate-enter" aria-labelledby="auth-heading">
 
-      <!-- الطبيب الصغير التفاعلي -->
+      <!-- الطبيب الصغير التفاعلي بهيكل بشري ومفاصل طبيعية -->
       <div
         class="mascot-perch-container"
         id="little-doctor-stage"
@@ -55,6 +60,10 @@
       >
         <div class="mascot-aura-ring" aria-hidden="true"></div>
         <div class="mascot-pulse-wave" id="mascot-pulse-wave" aria-hidden="true"></div>
+        <div class="mascot-welcome-ribbon" id="mascot-welcome-ribbon" aria-hidden="true">أهلاً بك في عيادة الابتسامة الذكية</div>
+
+        <!-- فقاعة الكلام التفاعلية الديناميكية -->
+        <div id="mascot-welcome-ribbon" class="mascot-welcome-ribbon" data-no-auto-translate aria-live="polite"></div>
 
         <svg id="little-doctor-svg" viewBox="0 0 190 154" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -88,7 +97,7 @@
               <stop offset="100%" stop-color="#0f172a"/>
             </linearGradient>
             <radialGradient id="cheekBlush" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.48"/>
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.55"/>
               <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="seatContactShadow" cx="50%" cy="50%" r="50%">
@@ -110,127 +119,142 @@
             <circle cx="42" cy="58" r="2" fill="#38bdf8"/>
           </g>
 
+          <!-- علامة الغضب اللطيفة -->
+          <g id="mascot-anger-mark" opacity="0" style="transition: opacity 0.2s ease;">
+            <path d="M132 18 L136 22 L132 26" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M142 18 L138 22 L142 26" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
           <!-- مجسم الشخصية الكامل -->
           <g id="doc-whole-body" class="doc-body-entering">
-
-            <!-- الأرجل المتأرجحة بهدوء على حافة البطاقة -->
+            <!-- الأرجل -->
             <g id="doc-legs-group">
               <g id="doc-leg-left" class="leg-left-seated">
-                <rect x="73" y="106" width="13" height="22" rx="6.5" fill="url(#pantsGrad)"/>
-                <path d="M69 124 C69 119, 87 119, 87 125 L87 128.5 C87 131, 68 131, 68 128 Z" fill="#1e293b"/>
-                <path d="M70 128 L86 128" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                <rect x="73" y="108" width="13" height="22" rx="6.5" fill="url(#pantsGrad)"/>
+                <path d="M69 126 C69 121, 87 121, 87 127 L87 130.5 C87 133, 68 133, 68 130 Z" fill="#1e293b"/>
+                <path d="M70 130 L86 130" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
               </g>
               <g id="doc-leg-right" class="leg-right-seated">
-                <rect x="104" y="106" width="13" height="22" rx="6.5" fill="url(#pantsGrad)"/>
-                <path d="M103 124 C103 119, 121 119, 121 125 L121 128.5 C121 131, 102 131, 102 128 Z" fill="#1e293b"/>
-                <path d="M104 128 L120 128" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                <rect x="104" y="108" width="13" height="22" rx="6.5" fill="url(#pantsGrad)"/>
+                <path d="M103 126 C103 121, 121 121, 121 127 L121 130.5 C121 133, 102 133, 102 130 Z" fill="#1e293b"/>
+                <path d="M104 130 L120 130" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
               </g>
             </g>
 
-            <!-- الرقبة -->
-            <rect x="88" y="64" width="14" height="12" rx="6" fill="#f3be9f"/>
+            <!-- الرقبة والأكتاف -->
+            <rect x="88" y="65" width="14" height="12" rx="6" fill="#f3be9f"/>
 
             <!-- الجذع والمعطف الطبي -->
-            <g id="doc-torso" style="transform-origin: 95px 112px;">
-              <path d="M69 73 L121 73 L125 109 C125 113, 120 115, 114 115 L76 115 C70 115, 65 113, 65 109 Z" fill="url(#scrubGrad)"/>
-              <path d="M86 73 L95 86 L104 73" fill="none" stroke="#042f2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+            <g id="doc-torso" style="transform-origin: 95px 114px;">
+              <path d="M69 75 L121 75 L125 111 C125 115, 120 117, 114 117 L76 117 C70 117, 65 115, 65 111 Z" fill="url(#scrubGrad)"/>
+              <path d="M86 75 L95 88 L104 75" fill="none" stroke="#042f2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
 
-              <!-- الجانب الأيسر من المعطف -->
-              <path d="M67 74 C67 70, 79 69, 86 73 L93 115 L65 115 C61 115, 60 110, 62 104 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="1.1"/>
-              <path d="M80 72 L87 88 L79 91 L76 76 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+              <path d="M67 76 C67 72, 79 71, 86 75 L93 117 L65 117 C61 117, 60 112, 62 106 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="1.1"/>
+              <path d="M80 74 L87 90 L79 93 L76 78 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
 
-              <!-- الجانب الأيمن من المعطف -->
-              <path d="M123 74 C123 70, 111 69, 104 73 L97 115 L125 115 C129 115, 130 110, 128 104 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="1.1"/>
-              <path d="M110 72 L103 88 L111 91 L114 76 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+              <path d="M123 76 C123 72, 111 71, 104 75 L97 117 L125 117 C129 117, 130 112, 128 106 Z" fill="url(#coatGrad)" stroke="#cbd5e1" stroke-width="1.1"/>
+              <path d="M110 74 L103 90 L111 93 L114 78 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
 
-              <!-- الجيب والأدوات -->
-              <rect x="105" y="93" width="14" height="15" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-              <line x1="109" y1="93" x2="109" y2="86" stroke="#0d9488" stroke-width="2.3" stroke-linecap="round"/>
-              <line x1="115" y1="93" x2="116" y2="85" stroke="#64748b" stroke-width="1.7" stroke-linecap="round"/>
-              <circle cx="116.3" cy="84.2" r="2.4" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
+              <rect x="105" y="95" width="14" height="15" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+              <line x1="109" y1="95" x2="109" y2="88" stroke="#0d9488" stroke-width="2.3" stroke-linecap="round"/>
+              <line x1="115" y1="95" x2="116" y2="87" stroke="#64748b" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="116.3" cy="86.2" r="2.4" fill="#e2e8f0" stroke="#64748b" stroke-width="0.9"/>
 
-              <!-- السماعة الطبية المتأرجحة -->
-              <g id="doc-stethoscope" style="transform-origin: 95px 74px;">
-                <path d="M81 72 C77 86, 84 95, 95 95 C106 95, 113 86, 109 72" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
-                <path d="M95 95 L95 102" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="95" cy="104.5" r="4.8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
-                <circle cx="95" cy="104.5" r="2" fill="#0d9488"/>
+              <g id="doc-stethoscope" style="transform-origin: 95px 76px;">
+                <path d="M81 74 C77 88, 84 97, 95 97 C106 97, 113 88, 109 74" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M95 97 L95 104" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="95" cy="106.5" r="4.8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+                <circle cx="95" cy="106.5" r="2" fill="#0d9488"/>
               </g>
             </g>
 
-            <!-- مجموعة الرأس بنظام عمق 2.5D متعدد الطبقات -->
-            <g id="doc-head-rig" style="transform-origin: 95px 52px;">
-              <!-- طبقة الأذنين والشعر الخلفي (تتحرك عكسياً لخلق عمق الدوران) -->
+            <!-- الرأس -->
+            <g id="doc-head-rig" style="transform-origin: 95px 54px;">
               <g id="doc-head-back">
-                <circle cx="64" cy="46" r="6.5" fill="#f3be9f"/>
-                <path d="M63 44 Q61 46 63 48" fill="none" stroke="#d99b7e" stroke-width="1.2" stroke-linecap="round"/>
-                <circle cx="126" cy="46" r="6.5" fill="#f3be9f"/>
-                <path d="M127 44 Q129 46 127 48" fill="none" stroke="#d99b7e" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="64" cy="48" r="6.5" fill="#f3be9f"/>
+                <path d="M63 46 Q61 48 63 50" fill="none" stroke="#d99b7e" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="126" cy="48" r="6.5" fill="#f3be9f"/>
+                <path d="M127 46 Q129 48 127 50" fill="none" stroke="#d99b7e" stroke-width="1.2" stroke-linecap="round"/>
               </g>
 
-              <!-- قاعدة الوجه الناعمة -->
-              <rect x="66" y="18" width="58" height="52" rx="26" fill="url(#skinGrad)"/>
+              <rect x="66" y="20" width="58" height="52" rx="26" fill="url(#skinGrad)"/>
 
-              <!-- الشعر العصري والمرآة الطبية -->
               <g id="doc-hair-layer">
-                <path d="M65 39 C64 17, 79 9, 96 10 C113 10, 126 20, 125 39 C123 27, 113 22, 103 23 C93 24, 83 19, 74 24 C68 27, 66 33, 65 39 Z" fill="url(#hairGrad)"/>
-                <path d="M81 13 Q95 8 109 14" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
-                <path d="M67 24 Q95 20 123 24" fill="none" stroke="#475569" stroke-width="2"/>
-                <circle cx="95" cy="18" r="7.5" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
-                <circle cx="95" cy="18" r="4.3" fill="#ffffff"/>
-                <path d="M92.3 15.3 L97.7 20.7" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" opacity="0.8"/>
+                <path d="M65 41 C64 19, 79 11, 96 12 C113 12, 126 22, 125 41 C123 29, 113 24, 103 25 C93 26, 83 21, 74 26 C68 29, 66 35, 65 41 Z" fill="url(#hairGrad)"/>
+                <path d="M81 15 Q95 10 109 16" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                <path d="M67 26 Q95 22 123 26" fill="none" stroke="#475569" stroke-width="2"/>
+                <circle cx="95" cy="20" r="7.5" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+                <circle cx="95" cy="20" r="4.3" fill="#ffffff"/>
+                <path d="M92.3 17.3 L97.7 22.7" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" opacity="0.8"/>
               </g>
 
-              <!-- طبقة الملامح الأمامية (تتحرك بمدى أوسع لإبراز البعد الثالث) -->
               <g id="doc-face-front">
                 <g id="doc-brows" style="transition: transform 0.25s ease;">
-                  <path id="brow-left" d="M75 34 Q81 31 87 34" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
-                  <path id="brow-right" d="M103 34 Q109 31 115 34" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+                  <path id="brow-left" d="M75 36 Q81 33 87 36" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+                  <path id="brow-right" d="M103 36 Q109 33 115 36" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
                 </g>
 
                 <g id="doc-eyes-group">
-                  <!-- العين اليسرى -->
-                  <circle cx="81" cy="43" r="6.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+                  <circle cx="81" cy="45" r="6.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
                   <g id="pupil-left">
-                    <circle cx="81" cy="43" r="3.8" fill="#0f172a"/>
-                    <circle cx="81" cy="43" r="2.1" fill="#0d9488" opacity="0.55"/>
-                    <circle cx="82.5" cy="41.4" r="1.4" fill="#ffffff"/>
-                    <circle cx="79.6" cy="44.3" r="0.65" fill="#ffffff" opacity="0.8"/>
+                    <circle cx="81" cy="45" r="3.8" fill="#0f172a"/>
+                    <circle cx="81" cy="45" r="2.1" fill="#0d9488" opacity="0.55"/>
+                    <circle cx="82.5" cy="43.4" r="1.4" fill="#ffffff"/>
+                    <circle cx="79.6" cy="46.3" r="0.65" fill="#ffffff" opacity="0.8"/>
                   </g>
-                  <ellipse id="eyelid-left" cx="81" cy="43" rx="7" ry="0" fill="#f6c7ab"/>
+                  <ellipse id="eyelid-left" cx="81" cy="45" rx="7" ry="0" fill="#f6c7ab"/>
 
-                  <!-- العين اليمنى -->
-                  <circle cx="109" cy="43" r="6.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+                  <circle cx="109" cy="45" r="6.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
                   <g id="pupil-right">
-                    <circle cx="109" cy="43" r="3.8" fill="#0f172a"/>
-                    <circle cx="109" cy="43" r="2.1" fill="#0d9488" opacity="0.55"/>
-                    <circle cx="110.5" cy="41.4" r="1.4" fill="#ffffff"/>
-                    <circle cx="107.6" cy="44.3" r="0.65" fill="#ffffff" opacity="0.8"/>
+                    <circle cx="109" cy="45" r="3.8" fill="#0f172a"/>
+                    <circle cx="109" cy="45" r="2.1" fill="#0d9488" opacity="0.55"/>
+                    <circle cx="110.5" cy="43.4" r="1.4" fill="#ffffff"/>
+                    <circle cx="107.6" cy="46.3" r="0.65" fill="#ffffff" opacity="0.8"/>
                   </g>
-                  <ellipse id="eyelid-right" cx="109" cy="43" rx="7" ry="0" fill="#f6c7ab"/>
+                  <ellipse id="eyelid-right" cx="109" cy="45" rx="7" ry="0" fill="#f6c7ab"/>
                 </g>
 
-                <!-- الأنف وتورّد الخدين -->
-                <path d="M94 46.5 Q95 49.5 96.8 48.5" fill="none" stroke="#d99b7e" stroke-width="1.6" stroke-linecap="round"/>
-                <ellipse cx="72" cy="51.5" rx="6" ry="3.5" fill="url(#cheekBlush)"/>
-                <ellipse cx="118" cy="51.5" rx="6" ry="3.5" fill="url(#cheekBlush)"/>
+                <!-- دمعة الحزن اللطيفة -->
+                <path id="doc-tear" d="M115 49 C115 49, 117.5 53, 115 55.5 C112.5 53, 115 49, 115 49 Z" fill="#38bdf8" opacity="0" style="transition: opacity 0.25s ease;"/>
 
-                <!-- الفم والابتسامة -->
-                <path id="doc-mouth" d="M87.5 55.5 Q95 62 102.5 55.5" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+                <!-- الأنف وتورّد الخدين (الخجل) -->
+                <path d="M94 46.5 Q95 49.5 96.8 48.5" fill="none" stroke="#d99b7e" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse id="cheek-left" cx="72" cy="51.5" rx="6.5" ry="3.8" fill="url(#cheekBlush)" style="transition: opacity 0.25s ease;"/>
+                <ellipse id="cheek-right" cx="118" cy="51.5" rx="6.5" ry="3.8" fill="url(#cheekBlush)" style="transition: opacity 0.25s ease;"/>
+                <path id="doc-mouth" d="M87.5 57.5 Q95 64 102.5 57.5" fill="none" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
               </g>
             </g>
 
-            <!-- الطبقة الأمامية: الذراعان واليدان لإخفاء العينين أو التلويح -->
-            <g id="doc-arm-left" style="transform-origin: 67px 78px; transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);">
-              <path d="M67 78 C56 87, 57 100, 66 105" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
-              <path d="M67 78 C56 87, 57 100, 66 105" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
-              <circle cx="66" cy="105" r="5.4" fill="#fde0cc" stroke="#e5b396" stroke-width="0.9"/>
+            <!-- علامة الغضب ودمعة الحزن التفاعلية -->
+            <g id="mascot-anger-mark" opacity="0" style="transition: opacity 0.25s ease;">
+              <path d="M126 16 L130 21 L135 17 M134 25 L129 22 L133 28" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <path id="doc-tear" d="M77 50 C75 54, 75 57, 77 57 C79 57, 79 54, 77 50 Z" fill="#38bdf8" opacity="0" style="transition: opacity 0.3s ease;"/>
+
+            <!-- الذراع اليسرى بمفصل كتف ثابت + مفصل كوع متحرك (لا تنفصل عن الجسم أبداً) -->
+            <g id="doc-arm-left" style="transform-origin: 68px 78px; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);">
+              <path d="M68 78 L58 93" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+              <path d="M68 78 L58 93" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="68" cy="78" r="5.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <g id="doc-forearm-left" style="transform-origin: 58px 93px; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);">
+                <path d="M58 93 L64 107" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/>
+                <path d="M58 93 L64 107" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+                <ellipse cx="64.5" cy="108.5" rx="5.5" ry="4.8" fill="#fde0cc" stroke="#e5b396" stroke-width="0.9"/>
+                <path d="M61.5 107 L61.5 110.5 M64.5 106.5 L64.5 111 M67.5 107 L67.5 110.5" stroke="#d99b7e" stroke-width="0.85" stroke-linecap="round"/>
+              </g>
             </g>
 
-            <g id="doc-arm-right" style="transform-origin: 123px 78px; transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);">
-              <path d="M123 78 C134 87, 133 100, 124 105" fill="none" stroke="#ffffff" stroke-width="10.5" stroke-linecap="round"/>
-              <path d="M123 78 C134 87, 133 100, 124 105" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
-              <circle cx="124" cy="105" r="5.4" fill="#fde0cc" stroke="#e5b396" stroke-width="0.9"/>
+            <!-- الذراع اليمنى بمفصل كتف ثابت + مفصل كوع متحرك (لا تنفصل عن الجسم أبداً) -->
+            <g id="doc-arm-right" style="transform-origin: 122px 78px; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);">
+              <path d="M122 78 L132 93" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+              <path d="M122 78 L132 93" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="122" cy="78" r="5.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <g id="doc-forearm-right" style="transform-origin: 132px 93px; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);">
+                <path d="M132 93 L126 107" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/>
+                <path d="M132 93 L126 107" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+                <ellipse cx="125.5" cy="108.5" rx="5.5" ry="4.8" fill="#fde0cc" stroke="#e5b396" stroke-width="0.9"/>
+                <path d="M122.5 107 L122.5 110.5 M125.5 106.5 L125.5 111 M128.5 107 L128.5 110.5" stroke="#d99b7e" stroke-width="0.85" stroke-linecap="round"/>
+              </g>
             </g>
 
           </g>

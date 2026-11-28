@@ -5,8 +5,49 @@
 (function () {
   window.ClinicLanding = window.ClinicLanding || {};
 
+  const ARABIC_DAYS = {
+    'الأحد': 0,
+    'الاحد': 0,
+    'الإثنين': 1,
+    'الاثنين': 1,
+    'الثلاثاء': 2,
+    'الأربعاء': 3,
+    'الاربعاء': 3,
+    'الخميس': 4,
+    'الجمعة': 5,
+    'السبت': 6
+  };
+
+  const DAY_NAMES_EN = {
+    'السبت': 'Saturday',
+    'الأحد': 'Sunday',
+    'الاحد': 'Sunday',
+    'الإثنين': 'Monday',
+    'الاثنين': 'Monday',
+    'الثلاثاء': 'Tuesday',
+    'الأربعاء': 'Wednesday',
+    'الاربعاء': 'Wednesday',
+    'الخميس': 'Thursday',
+    'الجمعة': 'Friday'
+  };
+
   function isEnglish() {
     return (document.documentElement.lang || localStorage.getItem('app_lang') || 'ar') === 'en';
+  }
+
+  function translateArabicDaysInText(text) {
+    if (!isEnglish() || !text) return text;
+    let out = String(text);
+    Object.entries(DAY_NAMES_EN).forEach(([arDay, enDay]) => {
+      out = out.split(arDay).join(enDay);
+    });
+    return out
+      .replace(/عطلة\s*\/\s*مغلق/g, 'Holiday / Closed')
+      .replace(/عطلة/g, 'Holiday')
+      .replace(/مغلق/g, 'Closed')
+      .replace(/إلى/g, 'to')
+      .replace(/صباحاً/g, 'AM')
+      .replace(/مساءً/g, 'PM');
   }
 
   function autoTranslateAdminText(text) {
@@ -19,9 +60,10 @@
       '100%': '100%',
       'تعقيم بمعايير دولية': 'International Sterilization',
       '3 ساعات': '3 Hours',
-      'حد أدنى لتأكيد الموعد': 'Min. Advance Booking'
+      'حد أدنى لتأكيد الموعد': 'Min. Advance Booking',
+      'كيف تتم زيارتك في العيادة؟': 'How Your Clinic Visit Works'
     };
-    return dictionary[text.trim()] || text;
+    return dictionary[text.trim()] || translateArabicDaysInText(text);
   }
 
   async function translateIfNeeded(text) {
@@ -32,11 +74,117 @@
     return translated;
   }
 
+  function formatWorkingScheduleText(settings, includePrefix = false) {
+    const isEn = isEnglish();
+    const rawFrom = String(settings.work_days_from || 'السبت').trim();
+    const rawTo = String(settings.work_days_to || 'الخميس').trim();
+    const dayFrom = isEn ? (DAY_NAMES_EN[rawFrom] || translateArabicDaysInText(rawFrom)) : rawFrom;
+    const dayTo = isEn ? (DAY_NAMES_EN[rawTo] || translateArabicDaysInText(rawTo)) : rawTo;
+    const hours = isEn ? translateArabicDaysInText(settings.working_hours || '09:00 - 20:00') : (settings.working_hours || '09:00 - 20:00');
+
+    let workingText = isEn ? `${dayFrom} to ${dayTo}: ${hours}` : `${dayFrom} إلى ${dayTo}: ${hours}`;
+    const rawSpecialDay = String(settings.special_day || '').trim();
+    if (rawSpecialDay) {
+      const spDay = isEn ? (DAY_NAMES_EN[rawSpecialDay] || translateArabicDaysInText(rawSpecialDay)) : rawSpecialDay;
+      if (settings.special_status === 'closed') {
+        workingText += isEn ? ` (${spDay} Closed)` : ` (${spDay} عطلة / مغلق)`;
+      } else if (settings.special_status === 'custom' && settings.special_hours) {
+        workingText += ` | ${spDay}: ${settings.special_hours}`;
+      }
+    }
+
+    if (includePrefix) {
+      return isEn ? `Official Hours: ${workingText}` : `أوقات العمل الرسمية: ${workingText}`;
+    }
+    return workingText;
+  }
+
+  function validateBookingSchedule(dateStr, timeStr) {
+    const settings = window.ClinicLanding.clinicSettings;
+    if (!settings || !dateStr) return '';
+
+    const isEn = isEnglish();
+    const [year, month, day] = dateStr.split('-').map(Number);
+    if (!year || !month || !day) return '';
+
+    let workStart = '09:00';
+    let workEnd = '20:00';
+    const regularMatch = String(settings.working_hours || '').trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
+    if (regularMatch) {
+      workStart = regularMatch[1];
+      workEnd = regularMatch[2];
+    }
+
+    const dayOfWeek = new Date(year, month - 1, day).getDay();
+    const specialDayName = String(settings.special_day || '').trim();
+    let specialDayIdx = ARABIC_DAYS[specialDayName];
+    let specialStatus = settings.special_status;
+
+    if (specialDayIdx === undefined && String(settings.working_hours || '').includes('الجمعة عطلة')) {
+      specialDayIdx = 5;
+      specialStatus = 'closed';
+    }
+
+    if (specialDayIdx !== undefined && dayOfWeek === specialDayIdx) {
+      const effectiveStatus = specialStatus || 'closed';
+      const displaySpecialDay = isEn
+        ? (DAY_NAMES_EN[specialDayName] || specialDayName || 'Friday')
+        : (specialDayName || 'الجمعة');
+
+      if (effectiveStatus === 'closed') {
+        return isEn
+          ? `Sorry, the clinic is closed on ${displaySpecialDay} according to the official schedule.`
+          : `عذراً، العيادة مغلقة في يوم ${displaySpecialDay} حسب جدول العمل الرسمي.`;
+      }
+
+      if (effectiveStatus === 'custom') {
+        const spMatch = String(settings.special_hours || '').trim().match(/^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/);
+        if (spMatch && timeStr) {
+          const [, spStart, spEnd] = spMatch;
+          if (timeStr < spStart || timeStr > spEnd) {
+            return isEn
+              ? `Custom working hours for ${displaySpecialDay} are (${spStart} - ${spEnd}).`
+              : `عذراً، ساعات العمل المخصصة ليوم ${displaySpecialDay} هي (${spStart} - ${spEnd}).`;
+          }
+        }
+        return '';
+      }
+    }
+
+    const fromName = String(settings.work_days_from || '').trim();
+    const toName = String(settings.work_days_to || '').trim();
+    const fromIdx = ARABIC_DAYS[fromName];
+    const toIdx = ARABIC_DAYS[toName];
+
+    if (fromIdx !== undefined && toIdx !== undefined) {
+      const isWorkingDay = fromIdx <= toIdx
+        ? (dayOfWeek >= fromIdx && dayOfWeek <= toIdx)
+        : (dayOfWeek >= fromIdx || dayOfWeek <= toIdx);
+      if (!isWorkingDay) {
+        return isEn
+          ? `Official clinic working days are ${DAY_NAMES_EN[fromName] || fromName} to ${DAY_NAMES_EN[toName] || toName}.`
+          : `عذراً، أيام العمل الرسمية للعيادة هي من ${fromName} إلى ${toName}.`;
+      }
+    }
+
+    if (timeStr && (timeStr < workStart || timeStr > workEnd)) {
+      return isEn
+        ? `Selected time is outside official clinic hours (${workStart} - ${workEnd}).`
+        : `عذراً، وقت الحجز خارج ساعات العمل الرسمية للعيادة (${workStart} - ${workEnd}).`;
+    }
+
+    return '';
+  }
+
   async function loadClinicSettings() {
     try {
       const res = await fetch('/api/settings');
       if (!res.ok) return;
       const settings = await res.json();
+      window.ClinicLanding.clinicSettings = settings;
+      if (settings.bg_video_duration && window.ClinicLanding.applyVideoDurationSetting) {
+        window.ClinicLanding.applyVideoDurationSetting(settings.bg_video_duration);
+      }
       const isEn = isEnglish();
 
       if (settings.clinic_name) {
@@ -89,7 +237,7 @@
           const valText = await translateIfNeeded(item.value);
           const lblText = await translateIfNeeded(item.label);
           renderedItems.push(`
-            <div style="min-width: 130px; flex: 1 1 calc(33.333% - 1.5rem); max-width: 240px;">
+            <div style="min-width: 0;">
               <span class="metric-value" style="display: block;">${ClinicUI.escapeHtml(valText)}</span>
               <span class="metric-label" style="display: block;">${ClinicUI.escapeHtml(lblText)}</span>
             </div>
@@ -100,33 +248,15 @@
 
       const hoursContainers = document.querySelectorAll('[data-setting="working_hours"], #footer-working-hours, .clinic-working-hours');
       if (hoursContainers.length > 0) {
-        const dayMap = {
-          'السبت': 'Saturday',
-          'الأحد': 'Sunday',
-          'الإثنين': 'Monday',
-          'الثلاثاء': 'Tuesday',
-          'الأربعاء': 'Wednesday',
-          'الخميس': 'Thursday',
-          'الجمعة': 'Friday'
-        };
-        const rawFrom = settings.work_days_from || 'السبت';
-        const rawTo = settings.work_days_to || 'الخميس';
-        const dayFrom = isEn ? dayMap[rawFrom] || rawFrom : rawFrom;
-        const dayTo = isEn ? dayMap[rawTo] || rawTo : rawTo;
-        const hours = settings.working_hours || '09:00 - 20:00';
-
-        let workingText = isEn ? `${dayFrom} to ${dayTo}: ${hours}` : `${dayFrom} إلى ${dayTo}: ${hours}`;
-        if (settings.special_day) {
-          const spDay = isEn ? dayMap[settings.special_day] || settings.special_day : settings.special_day;
-          if (settings.special_status === 'closed') {
-            workingText += isEn ? ` (${spDay} Closed)` : ` (${spDay} عطلة / مغلق)`;
-          } else if (settings.special_status === 'custom' && settings.special_hours) {
-            workingText += ` | ${spDay}: ${settings.special_hours}`;
-          }
-        }
+        const workingText = formatWorkingScheduleText(settings, false);
         hoursContainers.forEach((el) => {
           el.textContent = workingText;
         });
+      }
+
+      const bookingTimeHint = document.getElementById('booking-time-hint');
+      if (bookingTimeHint) {
+        bookingTimeHint.textContent = formatWorkingScheduleText(settings, true);
       }
 
       const stepsTitleEl = document.querySelector('[data-setting="visit_steps_title"]');
@@ -192,13 +322,17 @@
       if (phoneInput && user?.phone && !phoneInput.value) phoneInput.value = user.phone;
 
       const notice = document.getElementById('booking-auth-notice');
+      const isEn = isEnglish();
       if (notice && user) {
         notice.className = 'alert alert-success';
         notice.innerHTML = `
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
             <path d="M20 6 9 17l-5-5"/>
           </svg>
-          <span>أهلاً بك يا <strong>${ClinicUI.escapeHtml(user.name)}</strong>. حسابك نشط ويمكنك إرسال طلب الحجز مباشرة.</span>
+          <span>${isEn
+            ? `Welcome back, <strong>${ClinicUI.escapeHtml(user.name)}</strong>. Your account is active and you can submit your booking directly.`
+            : `أهلاً بك يا <strong>${ClinicUI.escapeHtml(user.name)}</strong>. حسابك نشط ويمكنك إرسال طلب الحجز مباشرة.`
+          }</span>
         `;
       }
     } catch (e) {}
@@ -361,6 +495,7 @@
     }
   }
 
+  window.ClinicLanding.validateBookingSchedule = validateBookingSchedule;
   window.ClinicLanding.loadClinicSettings = loadClinicSettings;
   window.ClinicLanding.checkAuthStatus = checkAuthStatus;
   window.ClinicLanding.renderHeaderAuth = renderHeaderAuth;

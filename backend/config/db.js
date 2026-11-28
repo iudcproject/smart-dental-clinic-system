@@ -85,6 +85,20 @@ if (!apptColumns.includes('custom_service_name')) {
   db.exec('ALTER TABLE appointments ADD COLUMN custom_service_name TEXT');
 }
 
+const dentalColumns = db.prepare('PRAGMA table_info(dental_records)').all().map((c) => c.name);
+if (!dentalColumns.includes('appointment_id')) {
+  db.exec('ALTER TABLE dental_records ADD COLUMN appointment_id INTEGER');
+}
+if (!dentalColumns.includes('service_id')) {
+  db.exec('ALTER TABLE dental_records ADD COLUMN service_id INTEGER');
+}
+if (!dentalColumns.includes('extra_cost')) {
+  db.exec('ALTER TABLE dental_records ADD COLUMN extra_cost REAL DEFAULT 0');
+}
+if (!dentalColumns.includes('extra_cost_note')) {
+  db.exec('ALTER TABLE dental_records ADD COLUMN extra_cost_note TEXT');
+}
+
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_appointments_doctor_date ON appointments(doctor_id, date);
   CREATE INDEX IF NOT EXISTS idx_appointments_patient_date ON appointments(patient_id, date);

@@ -14,6 +14,40 @@
     return window.littleDoctorController || null;
   }
 
+  async function syncClinicBrandNameOnLogin() {
+    const brandSpan = document.querySelector('.auth-topbar-inner a span:last-child');
+    if (!brandSpan) return;
+
+    const cachedName = localStorage.getItem('clinic_name') || localStorage.getItem('clinicName');
+    if (cachedName && cachedName.trim()) {
+      brandSpan.textContent = cachedName.trim();
+    }
+
+    const endpoints = ['/api/settings', '/api/clinic-settings', '/api/clinic'];
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const dynamicName =
+          data?.clinic_name ||
+          data?.clinicName ||
+          data?.name ||
+          data?.settings?.clinic_name;
+        if (dynamicName && String(dynamicName).trim()) {
+          const cleanName = String(dynamicName).trim();
+          brandSpan.textContent = cleanName;
+          localStorage.setItem('clinic_name', cleanName);
+          break;
+        }
+      } catch (_) {}
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncClinicBrandNameOnLogin();
+  });
+
   async function redirectIfAlreadyLoggedIn() {
     try {
       const res = await fetch('/api/auth/me');
@@ -33,6 +67,69 @@
     } catch (e) {}
   }
 
+  const AUTH_SUBTITLES = {
+    ar: {
+      login: 'سجل الدخول لمتابعة مواعيدك وسجلك العلاجي',
+      register: 'أنشئ حساب مريض جديد لحجز المواعيد إلكترونياً',
+      forgot: 'أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور',
+      reset: 'أدخل كلمة المرور الجديدة لحسابك'
+    },
+    en: {
+      login: 'Sign in to follow your appointments and treatment record',
+      register: 'Create a new patient account to book appointments online',
+      forgot: 'Enter your email address to receive a password reset link',
+      reset: 'Enter a new password for your account'
+    }
+  };
+
+  let currentPanelMode = 'login';
+
+  function getDynamicClinicName() {
+    const cached = localStorage.getItem('clinic_name') || localStorage.getItem('clinicName');
+    const brandText = document.querySelector('.auth-topbar-inner a span:last-child')?.textContent?.trim();
+    return (cached && cached.trim()) || brandText || 'عيادة الابتسامة الذكية';
+  }
+
+  function buildAuthSubtitles(clinicName) {
+    return {
+      ar: {
+        login: `سجل الدخول لمتابعة مواعيدك وسجلك العلاجي في ${clinicName}`,
+        register: `أنشئ حساب مريض جديد في ${clinicName} لحجز المواعيد إلكترونياً`,
+        forgot: `أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور في ${clinicName}`,
+        reset: `أدخل كلمة المرور الجديدة لحسابك في ${clinicName}`
+      },
+      en: {
+        login: `Sign in to follow your appointments and treatment record at ${clinicName}`,
+        register: `Create a new patient account at ${clinicName} to book appointments online`,
+        forgot: `Enter your email address to receive a password reset link for ${clinicName}`,
+        reset: `Enter a new password for your ${clinicName} account`
+      }
+    };
+  }
+
+  function applyAuthSubtitleLang(subtitleEl) {
+    const lang = (document.documentElement.lang || localStorage.getItem('app_lang') || 'ar') === 'en' ? 'en' : 'ar';
+    const clinicName = getDynamicClinicName();
+    const dict = buildAuthSubtitles(clinicName)[lang] || buildAuthSubtitles(clinicName).ar;
+
+    const targetSubtitle = subtitleEl || document.getElementById('auth-subtitle');
+    if (!targetSubtitle) return;
+    targetSubtitle.textContent = dict[currentPanelMode] || dict.login;
+  }
+
+  window.refreshAuthDynamicClinicBrand = () => {
+    applyAuthSubtitleLang();
+  };
+
+  document.getElementById('lang-toggle-btn')?.addEventListener('click', () => {
+    setTimeout(() => applyAuthSubtitleLang(), 20);
+  });
+
+  new MutationObserver(() => applyAuthSubtitleLang()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang']
+  });
+
   function initTabsAndViews() {
     const tabLogin = document.getElementById('tab-login');
     const tabRegister = document.getElementById('tab-register');
@@ -44,6 +141,7 @@
     const tabsBar = document.querySelector('.auth-tabs');
 
     function showPanel(mode) {
+      currentPanelMode = mode;
       panelLogin.hidden = mode !== 'login';
       panelRegister.hidden = mode !== 'register';
       panelForgot.hidden = mode !== 'forgot';
@@ -54,16 +152,7 @@
       tabsBar.style.display = mode === 'forgot' || mode === 'reset' ? 'none' : 'grid';
 
       getMascot()?.resetMood();
-
-      if (mode === 'login') {
-        subtitle.textContent = 'سجل الدخول لمتابعة مواعيدك وسجلك العلاجي';
-      } else if (mode === 'register') {
-        subtitle.textContent = 'أنشئ حساب مريض جديد لحجز المواعيد إلكترونياً';
-      } else if (mode === 'forgot') {
-        subtitle.textContent = 'أدخل بريدك الإلكتروني لإرسال رابط إعادة تعيين كلمة المرور';
-      } else if (mode === 'reset') {
-        subtitle.textContent = 'أدخل كلمة المرور الجديدة لحسابك';
-      }
+      applyAuthSubtitleLang(subtitle);
     }
 
     tabLogin.addEventListener('click', () => showPanel('login'));
@@ -77,6 +166,8 @@
       showPanel('reset');
     } else if (params.get('mode') === 'register') {
       showPanel('register');
+    } else {
+      applyAuthSubtitleLang(subtitle);
     }
   }
 

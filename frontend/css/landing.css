@@ -89,9 +89,27 @@
   align-items: start;
 }
 
+.hero-grid > * {
+  min-width: 0;
+}
+
+#visit-steps-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#visit-steps-card li,
+#visit-steps-card span,
+#visit-steps-card strong {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 @media (min-width: 960px) {
   .hero-grid {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: var(--space-10);
   }
 }
@@ -136,8 +154,8 @@
 
 .hero-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: var(--space-4) var(--space-6);
   padding-top: var(--space-5);
   border-top: 1px solid var(--border-subtle);
 }
